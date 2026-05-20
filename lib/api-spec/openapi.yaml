@@ -3,20 +3,32 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Sellink platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: products
+    description: Product management
+  - name: deals
+    description: Deal management
+  - name: settlements
+    description: Settlement management
+  - name: dashboard
+    description: Dashboard summaries
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,545 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResult"
+        "401":
+          description: Unauthorized
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}/status:
+    patch:
+      operationId: updateUserStatus
+      tags: [users]
+      summary: Update user status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserStatusUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /creators:
+    get:
+      operationId: listCreators
+      tags: [users]
+      summary: List creators
+      parameters:
+        - name: linkerId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of creators
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Creator"
+
+  /creators/{id}:
+    get:
+      operationId: getCreator
+      tags: [users]
+      summary: Get creator
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Creator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Creator"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List products
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: brandId
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}/status:
+    patch:
+      operationId: updateProductStatus
+      tags: [products]
+      summary: Update product status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductStatusUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /deals:
+    get:
+      operationId: listDeals
+      tags: [deals]
+      summary: List deals
+      parameters:
+        - name: linkerId
+          in: query
+          schema:
+            type: string
+        - name: creatorId
+          in: query
+          schema:
+            type: string
+        - name: brandId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: productId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of deals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deal"
+    post:
+      operationId: createDeal
+      tags: [deals]
+      summary: Create deal (propose)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealInput"
+      responses:
+        "201":
+          description: Created deal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deal"
+
+  /deals/{id}:
+    get:
+      operationId: getDeal
+      tags: [deals]
+      summary: Get deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deal"
+
+  /deals/{id}/status:
+    patch:
+      operationId: updateDealStatus
+      tags: [deals]
+      summary: Update deal status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealStatusUpdate"
+      responses:
+        "200":
+          description: Updated deal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deal"
+
+  /settlements:
+    get:
+      operationId: listSettlements
+      tags: [settlements]
+      summary: List settlements
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of settlements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Settlement"
+    post:
+      operationId: createSettlement
+      tags: [settlements]
+      summary: Request settlement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettlementInput"
+      responses:
+        "201":
+          description: Created settlement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settlement"
+
+  /settlements/{id}/status:
+    patch:
+      operationId: updateSettlementStatus
+      tags: [settlements]
+      summary: Update settlement status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettlementStatusUpdate"
+      responses:
+        "200":
+          description: Updated settlement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settlement"
+
+  /dashboard/admin:
+    get:
+      operationId: getAdminDashboard
+      tags: [dashboard]
+      summary: Get admin dashboard stats
+      responses:
+        "200":
+          description: Admin dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+
+  /dashboard/linker:
+    get:
+      operationId: getLinkerDashboard
+      tags: [dashboard]
+      summary: Get linker dashboard stats
+      parameters:
+        - name: linkerId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Linker dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LinkerDashboard"
+
+  /dashboard/creator:
+    get:
+      operationId: getCreatorDashboard
+      tags: [dashboard]
+      summary: Get creator dashboard stats
+      parameters:
+        - name: creatorId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Creator dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatorDashboard"
+
+  /dashboard/brand:
+    get:
+      operationId: getBrandDashboard
+      tags: [dashboard]
+      summary: Get brand dashboard stats
+      parameters:
+        - name: brandId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Brand dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrandDashboard"
+
+  /activities:
+    get:
+      operationId: listActivities
+      tags: [dashboard]
+      summary: List recent activities
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Activity"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +585,409 @@ components:
       required:
         - status
 
+    LoginInput:
+      type: object
+      required: [email, role]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [admin, linker, creator, brand]
+
+    LoginResult:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    User:
+      type: object
+      required: [id, name, email, role, status, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, linker, creator, brand]
+        status:
+          type: string
+          enum: [active, pending, suspended]
+        createdAt:
+          type: string
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+
+    UserStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [active, pending, suspended]
+
+    Creator:
+      type: object
+      required: [id, userId, name, channelName, platform, followers, category, status]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        name:
+          type: string
+        channelName:
+          type: string
+        platform:
+          type: string
+          enum: [instagram, youtube, tiktok, blog, other]
+        followers:
+          type: integer
+        category:
+          type: string
+        linkerId:
+          type: ["string", "null"]
+        linkerName:
+          type: ["string", "null"]
+        totalCampaigns:
+          type: integer
+        totalRevenue:
+          type: number
+        activeDeals:
+          type: integer
+        status:
+          type: string
+          enum: [active, pending, suspended]
+
+    Product:
+      type: object
+      required: [id, brandId, brandName, name, category, price, commissionRate, description, stockStatus, status, createdAt]
+      properties:
+        id:
+          type: string
+        brandId:
+          type: string
+        brandName:
+          type: string
+        name:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        category:
+          type: string
+        price:
+          type: number
+        commissionRate:
+          type: number
+        description:
+          type: string
+        targetCustomer:
+          type: ["string", "null"]
+        sellingPoints:
+          type: array
+          items:
+            type: string
+        caution:
+          type: ["string", "null"]
+        stockStatus:
+          type: string
+          enum: [in_stock, low_stock, out_of_stock]
+        status:
+          type: string
+          enum: [draft, pending, active, paused, rejected]
+        salesLink:
+          type: ["string", "null"]
+        activeDeals:
+          type: integer
+        salesCount:
+          type: integer
+        revenue:
+          type: number
+        createdAt:
+          type: string
+
+    ProductInput:
+      type: object
+      required: [name, category, price, commissionRate, description]
+      properties:
+        name:
+          type: string
+        imageUrl:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        commissionRate:
+          type: number
+        description:
+          type: string
+        targetCustomer:
+          type: string
+        sellingPoints:
+          type: array
+          items:
+            type: string
+        caution:
+          type: string
+        stockStatus:
+          type: string
+          enum: [in_stock, low_stock, out_of_stock]
+        salesLink:
+          type: string
+
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        imageUrl:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        commissionRate:
+          type: number
+        description:
+          type: string
+        targetCustomer:
+          type: string
+        sellingPoints:
+          type: array
+          items:
+            type: string
+        caution:
+          type: string
+        stockStatus:
+          type: string
+        salesLink:
+          type: string
+
+    ProductStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [draft, pending, active, paused, rejected]
+
+    Deal:
+      type: object
+      required: [id, productId, productName, brandId, brandName, linkerId, linkerName, creatorId, creatorName, status, clicks, salesCount, revenue, linkerCommission, creatorCommission, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        productId:
+          type: string
+        productName:
+          type: string
+        brandId:
+          type: string
+        brandName:
+          type: string
+        linkerId:
+          type: string
+        linkerName:
+          type: string
+        creatorId:
+          type: string
+        creatorName:
+          type: string
+        status:
+          type: string
+          enum: [proposed, accepted, rejected, in_progress, completed, cancelled]
+        proposalMessage:
+          type: ["string", "null"]
+        trackingLink:
+          type: ["string", "null"]
+        discountCode:
+          type: ["string", "null"]
+        clicks:
+          type: integer
+        salesCount:
+          type: integer
+        revenue:
+          type: number
+        linkerCommission:
+          type: number
+        creatorCommission:
+          type: number
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    DealInput:
+      type: object
+      required: [productId, creatorId]
+      properties:
+        productId:
+          type: string
+        creatorId:
+          type: string
+        proposalMessage:
+          type: string
+        contentFormat:
+          type: string
+        memo:
+          type: string
+
+    DealStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [proposed, accepted, rejected, in_progress, completed, cancelled]
+
+    Settlement:
+      type: object
+      required: [id, userId, userName, role, amount, status, requestedAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        userName:
+          type: string
+        role:
+          type: string
+          enum: [linker, creator, brand]
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [pending, approved, paid, rejected]
+        requestedAt:
+          type: string
+        paidAt:
+          type: ["string", "null"]
+        memo:
+          type: ["string", "null"]
+
+    SettlementInput:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: number
+        memo:
+          type: string
+
+    SettlementStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, approved, paid, rejected]
+        memo:
+          type: string
+
+    Activity:
+      type: object
+      required: [id, userId, type, message, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        type:
+          type: string
+          enum: [product_created, deal_proposed, deal_accepted, deal_rejected, sale_created, settlement_requested, settlement_paid]
+        message:
+          type: string
+        createdAt:
+          type: string
+
+    AdminDashboard:
+      type: object
+      required: [totalLinkers, totalCreators, totalBrands, totalProducts, activeDeals, monthlyRevenue, monthlyCommission, pendingSettlementAmount, pendingProductsCount, pendingSettlementsCount]
+      properties:
+        totalLinkers:
+          type: integer
+        totalCreators:
+          type: integer
+        totalBrands:
+          type: integer
+        totalProducts:
+          type: integer
+        activeDeals:
+          type: integer
+        monthlyRevenue:
+          type: number
+        monthlyCommission:
+          type: number
+        pendingSettlementAmount:
+          type: number
+        pendingProductsCount:
+          type: integer
+        pendingSettlementsCount:
+          type: integer
+
+    LinkerDashboard:
+      type: object
+      required: [myCreators, activeDeals, monthlyCommission, totalCommission, pendingProposals, settleableAmount]
+      properties:
+        myCreators:
+          type: integer
+        activeDeals:
+          type: integer
+        monthlyCommission:
+          type: number
+        totalCommission:
+          type: number
+        pendingProposals:
+          type: integer
+        settleableAmount:
+          type: number
+
+    CreatorDashboard:
+      type: object
+      required: [receivedOffers, activeCampaigns, monthlyEarnings, totalEarnings, totalClicks, totalSales]
+      properties:
+        receivedOffers:
+          type: integer
+        activeCampaigns:
+          type: integer
+        monthlyEarnings:
+          type: number
+        totalEarnings:
+          type: number
+        totalClicks:
+          type: integer
+        totalSales:
+          type: integer
+
+    BrandDashboard:
+      type: object
+      required: [totalProducts, activeDeals, monthlySales, totalCommission, activeCreators, conversionRate]
+      properties:
+        totalProducts:
+          type: integer
+        activeDeals:
+          type: integer
+        monthlySales:
+          type: number
+        totalCommission:
+          type: number
+        activeCreators:
+          type: integer
+        conversionRate:
+          type: number

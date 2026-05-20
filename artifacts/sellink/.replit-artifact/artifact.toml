@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Sellink"
+version = "1.0.0"
+id = "artifacts/sellink"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24886
+
+[services.development]
+run = "pnpm --filter @workspace/sellink run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/sellink", "run", "build" ]
+publicDir = "artifacts/sellink/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24886"
+BASE_PATH = "/"
