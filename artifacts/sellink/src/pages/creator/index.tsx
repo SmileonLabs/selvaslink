@@ -25,45 +25,45 @@ export default function CreatorDashboard() {
 
   return (
     <AppLayout title="크리에이터 대시보드" requiredRole="creator">
-      <div className="space-y-6">
+      <div className="space-y-5">
         {myCreator && (
-          <div className="bg-card border border-card-border rounded-xl p-5 flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xl">
+          <div className="bg-card border border-card-border rounded-xl p-4 sm:p-5 flex items-center gap-4">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xl shrink-0">
               {myCreator.channelName.replace("@", "")[0].toUpperCase()}
             </div>
-            <div>
-              <div className="text-base font-bold text-foreground">{myCreator.channelName}</div>
+            <div className="min-w-0">
+              <div className="text-base font-bold text-foreground truncate">{myCreator.channelName}</div>
               <div className="text-sm text-muted-foreground">{myCreator.category} · 팔로워 {(myCreator.followers / 1000).toFixed(0)}K</div>
               <div className="text-xs text-muted-foreground mt-0.5">링커: {myCreator.linkerName}</div>
             </div>
           </div>
         )}
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <StatCard label="받은 제안" value={proposedDeals} icon={Megaphone} iconColor="text-primary" />
           <StatCard label="진행 중 캠페인" value={activeDeals} icon={Star} iconColor="text-emerald-600" />
           <StatCard label="누적 수익" value={formatKRW(totalRevenue)} icon={TrendingUp} iconColor="text-violet-600" />
           <StatCard label="정산 대기" value={formatKRW(pendingPay)} icon={Wallet} iconColor="text-amber-600" />
         </div>
 
-        <div className="bg-card border border-card-border rounded-xl p-5">
+        <div className="bg-card border border-card-border rounded-xl p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-sm text-foreground">최근 딜</h2>
-            <Link href="/creator/campaigns"><a className="text-xs text-primary hover:underline">전체보기</a></Link>
+            <Link href="/creator/campaigns" className="text-xs text-primary hover:underline">전체보기</Link>
           </div>
           {recentDeals.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">진행 중인 딜이 없습니다</div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {recentDeals.map(d => (
-                <div key={d.id} data-testid={`row-deal-${d.id}`} className="flex items-center justify-between py-2.5 border-b border-border last:border-0">
-                  <div>
-                    <div className="text-sm font-medium text-foreground">{d.productName}</div>
+                <div key={d.id} data-testid={`row-deal-${d.id}`} className="flex items-center justify-between gap-3 py-2.5 border-b border-border last:border-0">
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-foreground truncate">{d.productName}</div>
                     <div className="text-xs text-muted-foreground">{d.brandName} · {formatDate(d.createdAt)}</div>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 shrink-0">
                     <div className="text-right hidden sm:block">
-                      <div className="text-sm font-semibold text-emerald-600">{formatKRW(d.creatorCommission)}</div>
+                      <div className="text-sm font-semibold text-emerald-600 whitespace-nowrap">{formatKRW(d.creatorCommission)}</div>
                       <div className="text-xs text-muted-foreground">내 수익</div>
                     </div>
                     <StatusBadge label={dealStatusLabel[d.status]} variant={getDealStatusVariant(d.status)} />
@@ -75,13 +75,16 @@ export default function CreatorDashboard() {
         </div>
 
         {proposedDeals > 0 && (
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="font-semibold text-blue-800 text-sm">새로운 제안 {proposedDeals}건</div>
               <div className="text-xs text-blue-700 mt-0.5">링커로부터 새로운 딜 제안이 도착했습니다.</div>
             </div>
-            <Link href="/creator/offers">
-              <a className="text-xs px-3 py-1.5 bg-blue-200 text-blue-800 rounded-lg font-medium hover:bg-blue-300">확인하기</a>
+            <Link
+              href="/creator/offers"
+              className="inline-flex items-center text-xs px-3 py-1.5 bg-blue-200 text-blue-800 rounded-lg font-medium hover:bg-blue-300 whitespace-nowrap"
+            >
+              확인하기
             </Link>
           </div>
         )}

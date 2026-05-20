@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   LayoutDashboard, Package, Users, Handshake, Wallet,
   ShieldCheck, Link2, Star, LogOut, ChevronRight,
-  ShoppingBag, Megaphone, TrendingUp, BarChart2,
+  ShoppingBag, Megaphone, TrendingUp, BarChart2, X,
 } from "lucide-react";
 
 interface NavItem {
@@ -44,10 +44,7 @@ const navByRole: Record<string, NavItem[]> = {
 };
 
 const roleIcon: Record<string, React.ElementType> = {
-  admin: ShieldCheck,
-  linker: Link2,
-  creator: Star,
-  brand: ShoppingBag,
+  admin: ShieldCheck, linker: Link2, creator: Star, brand: ShoppingBag,
 };
 
 const roleColor: Record<string, string> = {
@@ -58,13 +55,15 @@ const roleColor: Record<string, string> = {
 };
 
 const roleDisplayName: Record<string, string> = {
-  admin: "Sellink Admin",
-  linker: "링커",
-  creator: "크리에이터",
-  brand: "브랜드 파트너",
+  admin: "Sellink Admin", linker: "링커", creator: "크리에이터", brand: "브랜드 파트너",
 };
 
-export function Sidebar() {
+interface SidebarProps {
+  open?: boolean;
+  onClose?: () => void;
+}
+
+export function Sidebar({ open, onClose }: SidebarProps) {
   const { currentUser, logout } = useAuth();
   const [location] = useLocation();
 
@@ -78,21 +77,26 @@ export function Sidebar() {
     return location.startsWith(href);
   };
 
-  return (
-    <aside className="w-60 shrink-0 h-screen flex flex-col bg-card border-r border-sidebar-border">
-      <div className="px-5 py-5 border-b border-sidebar-border">
+  const sidebarContent = (
+    <div className="h-full flex flex-col bg-card border-r border-sidebar-border w-60">
+      <div className="px-5 py-4 border-b border-sidebar-border flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+          <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
             <span className="text-white font-bold text-sm">S</span>
           </div>
-          <span className="text-lg font-bold text-foreground tracking-tight">Sellink</span>
+          <span className="text-base font-bold text-foreground tracking-tight">Sellink</span>
         </div>
+        {onClose && (
+          <button onClick={onClose} className="lg:hidden p-1 rounded-lg hover:bg-muted text-muted-foreground">
+            <X size={18} />
+          </button>
+        )}
       </div>
 
-      <div className="px-3 py-3 border-b border-sidebar-border">
-        <div className={cn("flex items-center gap-2.5 px-2.5 py-2 rounded-lg", roleColor[currentUser.role])}>
-          <RoleIcon size={15} />
-          <span className="text-xs font-semibold">{roleDisplayName[currentUser.role]}</span>
+      <div className="px-3 py-2.5 border-b border-sidebar-border">
+        <div className={cn("flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold", roleColor[currentUser.role])}>
+          <RoleIcon size={14} />
+          {roleDisplayName[currentUser.role]}
         </div>
       </div>
 
@@ -101,20 +105,21 @@ export function Sidebar() {
           const Icon = item.icon;
           const active = isActive(item.href);
           return (
-            <Link key={item.href} href={item.href}>
-              <a
-                data-testid={`nav-${item.href.replace(/\//g, "-")}`}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 cursor-pointer",
-                  active
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-              >
-                <Icon size={16} />
-                <span>{item.label}</span>
-                {active && <ChevronRight size={14} className="ml-auto opacity-70" />}
-              </a>
+            <Link
+              key={item.href}
+              href={item.href}
+              data-testid={`nav-${item.href.replace(/\//g, "-")}`}
+              onClick={onClose}
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
+                active
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              <Icon size={16} />
+              <span>{item.label}</span>
+              {active && <ChevronRight size={14} className="ml-auto opacity-70" />}
             </Link>
           );
         })}
@@ -127,13 +132,30 @@ export function Sidebar() {
         </div>
         <button
           data-testid="button-logout"
-          onClick={logout}
+          onClick={() => { logout(); onClose?.(); }}
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all duration-150"
         >
           <LogOut size={16} />
           <span>로그아웃</span>
         </button>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop sidebar */}
+      <aside className="hidden lg:flex shrink-0 h-screen">{sidebarContent}</aside>
+
+      {/* Mobile overlay */}
+      {open && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+          <div className="relative z-10 h-full shadow-2xl">
+            {sidebarContent}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

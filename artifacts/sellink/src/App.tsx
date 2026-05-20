@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 
+import LandingPage from "@/pages/landing";
 import LoginPage from "@/pages/login";
 import NotFound from "@/pages/not-found";
 
@@ -34,19 +35,10 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
 });
 
-function RootRedirect() {
-  const { isAuthenticated, currentUser } = useAuth();
-  if (!isAuthenticated) return <Redirect to="/login" />;
-  const dashboards: Record<string, string> = {
-    admin: "/admin", linker: "/linker", creator: "/creator", brand: "/brand",
-  };
-  return <Redirect to={dashboards[currentUser!.role] ?? "/login"} />;
-}
-
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={RootRedirect} />
+      <Route path="/" component={LandingPage} />
       <Route path="/login" component={LoginPage} />
 
       <Route path="/admin" component={AdminDashboard} />

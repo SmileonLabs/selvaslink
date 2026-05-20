@@ -18,7 +18,7 @@ export default function LinkerDealsPage() {
   const filtered = statusFilter === "all" ? myDeals : myDeals.filter(d => d.status === statusFilter);
 
   const copyLink = (link: string) => {
-    navigator.clipboard.writeText(link).then(() => toast({ title: "복사됨", description: "트래킹 링크가 클립보드에 복사되었습니다." }));
+    navigator.clipboard.writeText(link).then(() => toast({ title: "복사됨", description: "트래킹 링크가 복사되었습니다." }));
   };
 
   return (
@@ -40,28 +40,28 @@ export default function LinkerDealsPage() {
         ) : (
           <div className="space-y-3">
             {filtered.map(d => (
-              <div key={d.id} data-testid={`card-deal-${d.id}`} className="bg-card border border-card-border rounded-xl p-5">
-                <div className="flex items-start justify-between gap-4 mb-4">
-                  <div>
-                    <div className="text-sm font-semibold text-foreground">{d.productName}</div>
+              <div key={d.id} data-testid={`card-deal-${d.id}`} className="bg-card border border-card-border rounded-xl p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3 mb-4">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-foreground truncate">{d.productName}</div>
                     <div className="text-xs text-muted-foreground mt-0.5">{d.brandName} · {d.creatorName}</div>
                   </div>
                   <StatusBadge label={dealStatusLabel[d.status]} variant={getDealStatusVariant(d.status)} />
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs mb-3">
-                  <div>
-                    <div className="text-muted-foreground">클릭 수</div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs mb-3">
+                  <div className="bg-muted rounded-lg p-2.5">
+                    <div className="text-muted-foreground">클릭</div>
                     <div className="font-semibold text-foreground mt-0.5">{formatNumber(d.clicks)}</div>
                   </div>
-                  <div>
-                    <div className="text-muted-foreground">판매 수</div>
+                  <div className="bg-muted rounded-lg p-2.5">
+                    <div className="text-muted-foreground">판매</div>
                     <div className="font-semibold text-foreground mt-0.5">{formatNumber(d.salesCount)}</div>
                   </div>
-                  <div>
+                  <div className="bg-muted rounded-lg p-2.5">
                     <div className="text-muted-foreground">매출</div>
                     <div className="font-semibold text-foreground mt-0.5">{formatKRW(d.revenue)}</div>
                   </div>
-                  <div>
+                  <div className="bg-muted rounded-lg p-2.5">
                     <div className="text-muted-foreground">내 수익</div>
                     <div className="font-semibold text-emerald-600 mt-0.5">{formatKRW(d.linkerCommission)}</div>
                   </div>
