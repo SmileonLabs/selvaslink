@@ -1,50 +1,73 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { MOCK_LOGIN_USERS, type MockUser, type UserRole } from "@/data/mockUsers";
+import { setAuthTokenGetter } from "@workspace/api-client-react";
+import { login as apiLogin } from "@workspace/api-client-react";
+import type { User } from "@workspace/api-client-react";
+
+const TOKEN_KEY = "sellink_jwt";
 
 interface AuthContextValue {
-  currentUser: MockUser | null;
-  loginAs: (role: UserRole) => void;
+  currentUser: User | null;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
+  isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const STORAGE_KEY = "sellink_user_role";
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [currentUser, setCurrentUser] = useState<MockUser | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    const savedRole = localStorage.getItem(STORAGE_KEY) as UserRole | null;
-    if (savedRole && MOCK_LOGIN_USERS[savedRole]) {
-      setCurrentUser(MOCK_LOGIN_USERS[savedRole]);
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) {
+      setAuthTokenGetter(() => token);
+      fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
+        .then(r => r.ok ? r.json() : null)
+        .then((user: User | null) => {
+          if (user) {
+            setCurrentUser(user);
+          } else {
+            localStorage.removeItem(TOKEN_KEY);
+            setAuthTokenGetter(null);
+          }
+        })
+        .catch(() => {
+          localStorage.removeItem(TOKEN_KEY);
+          setAuthTokenGetter(null);
+        })
+        .finally(() => setIsLoading(false));
+    } else {
+      setIsLoading(false);
     }
   }, []);
 
-  const loginAs = (role: UserRole) => {
-    const user = MOCK_LOGIN_USERS[role];
-    setCurrentUser(user);
-    localStorage.setItem(STORAGE_KEY, role);
-    const dashboards: Record<UserRole, string> = {
+  const login = async (email: string, password: string) => {
+    const result = await apiLogin({ email, password, role: "admin" });
+    localStorage.setItem(TOKEN_KEY, result.token);
+    setAuthTokenGetter(() => result.token);
+    setCurrentUser(result.user);
+    const dashboards: Record<string, string> = {
       admin: "/admin",
       linker: "/linker",
       creator: "/creator",
       brand: "/brand",
     };
-    setLocation(dashboards[role]);
+    setLocation(dashboards[result.user.role] ?? "/");
   };
 
   const logout = () => {
     setCurrentUser(null);
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+    setAuthTokenGetter(null);
     setLocation("/login");
   };
 
   return (
-    <AuthContext.Provider value={{ currentUser, loginAs, logout, isAuthenticated: !!currentUser }}>
+    <AuthContext.Provider value={{ currentUser, login, logout, isAuthenticated: !!currentUser, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

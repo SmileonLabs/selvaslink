@@ -3,7 +3,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useAuth } from "@/contexts/AuthContext";
-import { mockDeals } from "@/data/mockDeals";
+import { useListDeals } from "@workspace/api-client-react";
 import { formatKRW, formatDate, formatNumber } from "@/utils/format";
 import { getDealStatusVariant, dealStatusLabel } from "@/utils/status";
 import { Handshake, Copy } from "lucide-react";
@@ -14,8 +14,10 @@ export default function LinkerDealsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const { toast } = useToast();
 
-  const myDeals = mockDeals.filter(d => d.linkerId === currentUser?.id);
-  const filtered = statusFilter === "all" ? myDeals : myDeals.filter(d => d.status === statusFilter);
+  const { data: deals = [] } = useListDeals({
+    linkerId: currentUser?.id,
+    status: statusFilter !== "all" ? statusFilter : undefined,
+  });
 
   const copyLink = (link: string) => {
     navigator.clipboard.writeText(link).then(() => toast({ title: "복사됨", description: "트래킹 링크가 복사되었습니다." }));
@@ -35,11 +37,11 @@ export default function LinkerDealsPage() {
           </select>
         </div>
 
-        {filtered.length === 0 ? (
+        {deals.length === 0 ? (
           <EmptyState icon={Handshake} title="딜 없음" description="새로운 딜을 제안해보세요." />
         ) : (
           <div className="space-y-3">
-            {filtered.map(d => (
+            {deals.map(d => (
               <div key={d.id} data-testid={`card-deal-${d.id}`} className="bg-card border border-card-border rounded-xl p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div className="min-w-0">

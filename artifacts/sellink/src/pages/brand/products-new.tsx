@@ -1,13 +1,23 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { useAuth } from "@/contexts/AuthContext";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import {
+  useCreateProduct,
+  getListProductsQueryKey,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 
 const CATEGORIES = ["뷰티", "건강기능식품", "육아", "운동/헬스", "패션", "반려동물", "식품", "라이프스타일", "기타"];
 
 export default function BrandProductNewPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { currentUser } = useAuth();
+  const queryClient = useQueryClient();
+
   const [form, setForm] = useState({
     name: "",
     category: "",
@@ -23,14 +33,42 @@ export default function BrandProductNewPage() {
   const set = (field: string, value: string) => setForm(f => ({ ...f, [field]: value }));
   const setSP = (i: number, v: string) => setSellingPoints(sp => sp.map((x, idx) => idx === i ? v : x));
 
+  const createProduct = useCreateProduct({
+    mutation: {
+      onSuccess: (data) => {
+        void queryClient.invalidateQueries({ queryKey: getListProductsQueryKey() });
+        toast({ title: "상품 등록 완료", description: `'${data.name}' 상품이 등록되었습니다. 관리자 승인 후 판매 중으로 변경됩니다.` });
+        setTimeout(() => setLocation("/brand/products"), 1200);
+      },
+      onError: () => {
+        toast({ title: "등록 실패", description: "상품 등록에 실패했습니다. 다시 시도해 주세요.", variant: "destructive" });
+      },
+    },
+  });
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name || !form.category || !form.price || !form.commissionRate || !form.description) {
       toast({ title: "필수 항목 누락", description: "필수 항목을 모두 입력해 주세요.", variant: "destructive" });
       return;
     }
-    toast({ title: "상품 등록 완료", description: `'${form.name}' 상품이 등록되었습니다. 관리자 승인 후 판매 중으로 변경됩니다.` });
-    setTimeout(() => setLocation("/brand/products"), 1200);
+    if (!currentUser) return;
+
+    const sp = sellingPoints.filter(s => s.trim());
+
+    createProduct.mutate({
+      data: {
+        name: form.name,
+        category: form.category,
+        price: Number(form.price),
+        commissionRate: Number(form.commissionRate),
+        description: form.description,
+        targetCustomer: form.targetCustomer || undefined,
+        salesLink: form.salesLink || undefined,
+        caution: form.caution || undefined,
+        sellingPoints: sp.length ? sp : undefined,
+      },
+    });
   };
 
   return (
@@ -89,7 +127,15 @@ export default function BrandProductNewPage() {
 
         <div className="flex gap-3">
           <button type="button" onClick={() => setLocation("/brand/products")} className="flex-1 sm:flex-none px-6 py-2.5 text-sm border border-border rounded-lg text-muted-foreground hover:bg-muted transition-colors">취소</button>
-          <button data-testid="button-submit-product" type="submit" className="flex-1 sm:flex-none px-6 py-2.5 text-sm bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity">등록 신청</button>
+          <button
+            data-testid="button-submit-product"
+            type="submit"
+            disabled={createProduct.isPending}
+            className="flex-1 sm:flex-none px-6 py-2.5 text-sm bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity disabled:opacity-60 flex items-center justify-center gap-2"
+          >
+            {createProduct.isPending && <Loader2 size={14} className="animate-spin" />}
+            등록 신청
+          </button>
         </div>
       </form>
     </AppLayout>

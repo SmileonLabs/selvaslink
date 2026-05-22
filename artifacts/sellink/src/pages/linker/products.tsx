@@ -2,11 +2,10 @@ import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
-import { mockProducts } from "@/data/mockProducts";
+import { useListProducts } from "@workspace/api-client-react";
 import { formatKRW, formatPercent, formatNumber } from "@/utils/format";
 import { getProductStatusVariant, productStatusLabel } from "@/utils/status";
 import { Search, Package, Plus, ExternalLink } from "lucide-react";
-import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
 export default function LinkerProductsPage() {
@@ -14,13 +13,10 @@ export default function LinkerProductsPage() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const { toast } = useToast();
 
-  const categories = Array.from(new Set(mockProducts.map(p => p.category)));
-  const active = mockProducts.filter(p => p.status === "active");
-  const filtered = active.filter(p => {
-    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || p.brandName.toLowerCase().includes(search.toLowerCase());
-    const matchCat = categoryFilter === "all" || p.category === categoryFilter;
-    return matchSearch && matchCat;
-  });
+  const { data: products = [] } = useListProducts({ status: "active", search: search || undefined });
+
+  const categories = Array.from(new Set(products.map(p => p.category)));
+  const filtered = categoryFilter === "all" ? products : products.filter(p => p.category === categoryFilter);
 
   const propose = (name: string) => toast({ title: "제안 완료", description: `'${name}' 상품이 크리에이터에게 제안되었습니다.` });
 
@@ -51,7 +47,7 @@ export default function LinkerProductsPage() {
                   </div>
                   <StatusBadge label={productStatusLabel[p.status]} variant={getProductStatusVariant(p.status)} />
                 </div>
-                <p className="text-xs text-muted-foreground line-clamp-2">{p.description}</p>
+                {p.description && <p className="text-xs text-muted-foreground line-clamp-2">{p.description}</p>}
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="bg-muted rounded-lg p-2.5">
                     <div className="text-muted-foreground">판매가</div>
@@ -63,11 +59,11 @@ export default function LinkerProductsPage() {
                   </div>
                   <div className="bg-muted rounded-lg p-2.5">
                     <div className="text-muted-foreground">진행 딜</div>
-                    <div className="font-semibold text-foreground mt-0.5">{p.activeDeals}건</div>
+                    <div className="font-semibold text-foreground mt-0.5">{p.activeDeals ?? 0}건</div>
                   </div>
                   <div className="bg-muted rounded-lg p-2.5">
                     <div className="text-muted-foreground">누적 판매</div>
-                    <div className="font-semibold text-foreground mt-0.5">{formatNumber(p.salesCount)}건</div>
+                    <div className="font-semibold text-foreground mt-0.5">{formatNumber(p.salesCount ?? 0)}건</div>
                   </div>
                 </div>
                 <div className="pt-2 border-t border-border flex gap-2">

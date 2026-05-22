@@ -2,7 +2,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useAuth } from "@/contexts/AuthContext";
-import { mockProducts } from "@/data/mockProducts";
+import { useListProducts } from "@workspace/api-client-react";
 import { formatKRW, formatDate, formatPercent, formatNumber } from "@/utils/format";
 import { getProductStatusVariant, productStatusLabel } from "@/utils/status";
 import { Package, Plus } from "lucide-react";
@@ -10,7 +10,7 @@ import { Link } from "wouter";
 
 export default function BrandProductsPage() {
   const { currentUser } = useAuth();
-  const myProducts = mockProducts.filter(p => p.brandId === currentUser?.id);
+  const { data: products = [] } = useListProducts({ brandId: currentUser?.id });
 
   return (
     <AppLayout title="내 상품" requiredRole="brand">
@@ -25,7 +25,7 @@ export default function BrandProductsPage() {
           </Link>
         </div>
 
-        {myProducts.length === 0 ? (
+        {products.length === 0 ? (
           <EmptyState
             icon={Package}
             title="등록 상품 없음"
@@ -52,18 +52,20 @@ export default function BrandProductsPage() {
                     <th className="text-right px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">판매수</th>
                     <th className="text-right px-4 py-3 font-medium text-muted-foreground">매출</th>
                     <th className="text-left px-4 py-3 font-medium text-muted-foreground">상태</th>
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden lg:table-cell">등록일</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {myProducts.map(p => (
+                  {products.map(p => (
                     <tr key={p.id} data-testid={`row-product-${p.id}`} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
                       <td className="px-4 py-3 font-medium text-foreground">{p.name}</td>
                       <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{p.category}</td>
                       <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap">{formatKRW(p.price)}</td>
                       <td className="px-4 py-3 text-right tabular-nums text-emerald-600 font-medium">{formatPercent(p.commissionRate)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums hidden md:table-cell">{formatNumber(p.salesCount)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums font-semibold whitespace-nowrap">{formatKRW(p.revenue)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums hidden md:table-cell">{formatNumber(p.salesCount ?? 0)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums font-semibold whitespace-nowrap">{formatKRW(p.revenue ?? 0)}</td>
                       <td className="px-4 py-3"><StatusBadge label={productStatusLabel[p.status]} variant={getProductStatusVariant(p.status)} /></td>
+                      <td className="px-4 py-3 text-muted-foreground hidden lg:table-cell">{formatDate(p.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>

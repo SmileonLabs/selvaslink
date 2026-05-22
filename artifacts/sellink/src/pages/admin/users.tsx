@@ -2,7 +2,12 @@ import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
-import { mockUsers } from "@/data/mockUsers";
+import {
+  useListUsers,
+  useUpdateUserStatus,
+  getListUsersQueryKey,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { formatDate } from "@/utils/format";
 import { getUserStatusVariant, userStatusLabel, roleLabel } from "@/utils/status";
 import { Search, Users } from "lucide-react";
@@ -13,16 +18,37 @@ export default function AdminUsersPage() {
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const filtered = mockUsers.filter(u => {
-    const matchesSearch = u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());
-    const matchesRole = roleFilter === "all" || u.role === roleFilter;
-    const matchesStatus = statusFilter === "all" || u.status === statusFilter;
-    return matchesSearch && matchesRole && matchesStatus;
+  const { data: users = [] } = useListUsers({
+    role: roleFilter !== "all" ? roleFilter : undefined,
+    status: statusFilter !== "all" ? statusFilter : undefined,
   });
 
-  const handleApprove = (name: string) => toast({ title: "승인 완료", description: `${name}님의 계정이 활성화되었습니다.` });
-  const handleSuspend = (name: string) => toast({ title: "계정 정지", description: `${name}님의 계정이 정지되었습니다.`, variant: "destructive" });
+  const updateStatus = useUpdateUserStatus({
+    mutation: {
+      onSuccess: () => {
+        void queryClient.invalidateQueries({ queryKey: getListUsersQueryKey() });
+      },
+    },
+  });
+
+  const filtered = users.filter(u => {
+    if (!search) return true;
+    return u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());
+  });
+
+  const handleApprove = (id: string, name: string) => {
+    updateStatus.mutate({ id, data: { status: "active" } }, {
+      onSuccess: () => toast({ title: "승인 완료", description: `${name}님의 계정이 활성화되었습니다.` }),
+    });
+  };
+
+  const handleSuspend = (id: string, name: string) => {
+    updateStatus.mutate({ id, data: { status: "suspended" } }, {
+      onSuccess: () => toast({ title: "계정 정지", description: `${name}님의 계정이 정지되었습니다.`, variant: "destructive" }),
+    });
+  };
 
   return (
     <AppLayout title="회원 관리" requiredRole="admin">
@@ -81,8 +107,8 @@ export default function AdminUsersPage() {
                       <td className="px-4 py-3 text-muted-foreground text-xs hidden md:table-cell">{formatDate(u.createdAt)}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {u.status === "pending" && <button data-testid={`button-approve-user-${u.id}`} onClick={() => handleApprove(u.name)} className="text-xs px-2.5 py-1 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 whitespace-nowrap">승인</button>}
-                          {u.status === "active" && u.role !== "admin" && <button data-testid={`button-suspend-user-${u.id}`} onClick={() => handleSuspend(u.name)} className="text-xs px-2.5 py-1 bg-destructive/10 text-destructive rounded-lg font-medium hover:bg-destructive/20 whitespace-nowrap">정지</button>}
+                          {u.status === "pending" && <button data-testid={`button-approve-user-${u.id}`} onClick={() => handleApprove(u.id, u.name)} disabled={updateStatus.isPending} className="text-xs px-2.5 py-1 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 whitespace-nowrap disabled:opacity-60">승인</button>}
+                          {u.status === "active" && u.role !== "admin" && <button data-testid={`button-suspend-user-${u.id}`} onClick={() => handleSuspend(u.id, u.name)} disabled={updateStatus.isPending} className="text-xs px-2.5 py-1 bg-destructive/10 text-destructive rounded-lg font-medium hover:bg-destructive/20 whitespace-nowrap disabled:opacity-60">정지</button>}
                         </div>
                       </td>
                     </tr>

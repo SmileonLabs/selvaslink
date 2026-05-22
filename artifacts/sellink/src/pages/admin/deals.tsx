@@ -2,14 +2,17 @@ import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
-import { mockDeals } from "@/data/mockDeals";
+import { useListDeals } from "@workspace/api-client-react";
 import { formatKRW, formatDate, formatNumber } from "@/utils/format";
 import { getDealStatusVariant, dealStatusLabel } from "@/utils/status";
 import { Handshake } from "lucide-react";
 
 export default function AdminDealsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
-  const filtered = statusFilter === "all" ? mockDeals : mockDeals.filter(d => d.status === statusFilter);
+
+  const { data: deals = [] } = useListDeals({
+    status: statusFilter !== "all" ? statusFilter : undefined,
+  });
 
   return (
     <AppLayout title="딜 관리" requiredRole="admin">
@@ -25,7 +28,7 @@ export default function AdminDealsPage() {
           </select>
         </div>
         <div className="bg-card border border-card-border rounded-xl overflow-hidden">
-          {filtered.length === 0 ? (
+          {deals.length === 0 ? (
             <EmptyState icon={Handshake} title="딜 없음" />
           ) : (
             <div className="overflow-x-auto">
@@ -43,7 +46,7 @@ export default function AdminDealsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map(d => (
+                  {deals.map(d => (
                     <tr key={d.id} data-testid={`row-deal-${d.id}`} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
                       <td className="px-4 py-3 font-medium text-foreground">{d.productName}</td>
                       <td className="px-4 py-3 text-muted-foreground">{d.brandName}</td>

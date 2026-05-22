@@ -2,8 +2,10 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useAuth } from "@/contexts/AuthContext";
-import { mockDeals } from "@/data/mockDeals";
-import { mockCreators } from "@/data/mockCreators";
+import {
+  useListDeals,
+  useListCreators,
+} from "@workspace/api-client-react";
 import { formatKRW, formatDate, formatNumber } from "@/utils/format";
 import { getDealStatusVariant, dealStatusLabel } from "@/utils/status";
 import { TrendingUp, Copy, ExternalLink } from "lucide-react";
@@ -12,8 +14,12 @@ import { useToast } from "@/hooks/use-toast";
 export default function CreatorCampaignsPage() {
   const { currentUser } = useAuth();
   const { toast } = useToast();
-  const myCreator = mockCreators.find(c => c.userId === currentUser?.id);
-  const active = mockDeals.filter(d => d.creatorId === myCreator?.id && (d.status === "in_progress" || d.status === "completed"));
+
+  const { data: allCreators = [] } = useListCreators();
+  const myCreator = allCreators.find(c => c.userId === currentUser?.id);
+  const { data: deals = [] } = useListDeals({ creatorId: myCreator?.id });
+
+  const active = deals.filter(d => d.status === "in_progress" || d.status === "completed");
 
   const copyLink = (link: string) => {
     navigator.clipboard.writeText(link).then(() => toast({ title: "복사됨", description: "트래킹 링크가 클립보드에 복사되었습니다." }));

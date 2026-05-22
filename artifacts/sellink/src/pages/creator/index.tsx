@@ -2,9 +2,11 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { StatCard } from "@/components/common/StatCard";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { useAuth } from "@/contexts/AuthContext";
-import { mockDeals } from "@/data/mockDeals";
-import { mockCreators } from "@/data/mockCreators";
-import { mockSettlements } from "@/data/mockSettlements";
+import {
+  useGetCreatorDashboard,
+  useListDeals,
+  useListCreators,
+} from "@workspace/api-client-react";
 import { formatKRW, formatDate } from "@/utils/format";
 import { getDealStatusVariant, dealStatusLabel } from "@/utils/status";
 import { Megaphone, TrendingUp, Wallet, Star } from "lucide-react";
@@ -12,16 +14,13 @@ import { Link } from "wouter";
 
 export default function CreatorDashboard() {
   const { currentUser } = useAuth();
-  const myCreator = mockCreators.find(c => c.userId === currentUser?.id);
-  const myDeals = mockDeals.filter(d => d.creatorId === myCreator?.id);
-  const mySettlements = mockSettlements.filter(s => s.userId === currentUser?.id);
 
-  const activeDeals = myDeals.filter(d => d.status === "in_progress").length;
-  const proposedDeals = myDeals.filter(d => d.status === "proposed").length;
-  const totalRevenue = myDeals.reduce((s, d) => s + d.creatorCommission, 0);
-  const pendingPay = mySettlements.filter(s => s.status === "pending").reduce((s, x) => s + x.amount, 0);
+  const { data: stats } = useGetCreatorDashboard();
+  const { data: allCreators } = useListCreators();
+  const myCreator = allCreators?.find(c => c.userId === currentUser?.id);
+  const { data: deals } = useListDeals({ creatorId: myCreator?.id });
 
-  const recentDeals = [...myDeals].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()).slice(0, 4);
+  const recentDeals = [...(deals ?? [])].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()).slice(0, 4);
 
   return (
     <AppLayout title="크리에이터 대시보드" requiredRole="creator">
@@ -33,17 +32,17 @@ export default function CreatorDashboard() {
             </div>
             <div className="min-w-0">
               <div className="text-base font-bold text-foreground truncate">{myCreator.channelName}</div>
-              <div className="text-sm text-muted-foreground">{myCreator.category} · 팔로워 {(myCreator.followers / 1000).toFixed(0)}K</div>
-              <div className="text-xs text-muted-foreground mt-0.5">링커: {myCreator.linkerName}</div>
+              <div className="text-sm text-muted-foreground">{myCreator.category} · 팔로워 {((myCreator.followers ?? 0) / 1000).toFixed(0)}K</div>
+              {myCreator.linkerName && <div className="text-xs text-muted-foreground mt-0.5">링커: {myCreator.linkerName}</div>}
             </div>
           </div>
         )}
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <StatCard label="받은 제안" value={proposedDeals} icon={Megaphone} iconColor="text-primary" />
-          <StatCard label="진행 중 캠페인" value={activeDeals} icon={Star} iconColor="text-emerald-600" />
-          <StatCard label="누적 수익" value={formatKRW(totalRevenue)} icon={TrendingUp} iconColor="text-violet-600" />
-          <StatCard label="정산 대기" value={formatKRW(pendingPay)} icon={Wallet} iconColor="text-amber-600" />
+          <StatCard label="받은 제안" value={stats?.receivedOffers ?? 0} icon={Megaphone} iconColor="text-primary" />
+          <StatCard label="진행 중 캠페인" value={stats?.activeCampaigns ?? 0} icon={Star} iconColor="text-emerald-600" />
+          <StatCard label="누적 수익" value={formatKRW(stats?.totalEarnings ?? 0)} icon={TrendingUp} iconColor="text-violet-600" />
+          <StatCard label="이번달 수익" value={formatKRW(stats?.monthlyEarnings ?? 0)} icon={Wallet} iconColor="text-amber-600" />
         </div>
 
         <div className="bg-card border border-card-border rounded-xl p-4 sm:p-5">
@@ -74,10 +73,10 @@ export default function CreatorDashboard() {
           )}
         </div>
 
-        {proposedDeals > 0 && (
+        {(stats?.receivedOffers ?? 0) > 0 && (
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div className="font-semibold text-blue-800 text-sm">새로운 제안 {proposedDeals}건</div>
+              <div className="font-semibold text-blue-800 text-sm">새로운 제안 {stats?.receivedOffers}건</div>
               <div className="text-xs text-blue-700 mt-0.5">링커로부터 새로운 딜 제안이 도착했습니다.</div>
             </div>
             <Link

@@ -3,20 +3,23 @@ import { StatCard } from "@/components/common/StatCard";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useAuth } from "@/contexts/AuthContext";
-import { mockSettlements } from "@/data/mockSettlements";
-import { mockDeals } from "@/data/mockDeals";
+import {
+  useListSettlements,
+  useListDeals,
+} from "@workspace/api-client-react";
 import { formatKRW, formatDate } from "@/utils/format";
 import { getSettlementStatusVariant, settlementStatusLabel } from "@/utils/status";
 import { Wallet } from "lucide-react";
 
 export default function BrandSettlementsPage() {
   const { currentUser } = useAuth();
-  const mySettlements = mockSettlements.filter(s => s.userId === currentUser?.id);
-  const myDeals = mockDeals.filter(d => d.brandId === currentUser?.id);
 
-  const totalRevenue = myDeals.reduce((s, d) => s + d.revenue, 0);
-  const totalPaid = mySettlements.filter(s => s.status === "paid").reduce((s, x) => s + x.amount, 0);
-  const totalPending = mySettlements.filter(s => s.status === "pending").reduce((s, x) => s + x.amount, 0);
+  const { data: settlements = [] } = useListSettlements({ userId: currentUser?.id, role: "brand" });
+  const { data: deals = [] } = useListDeals({ brandId: currentUser?.id });
+
+  const totalRevenue = deals.reduce((s, d) => s + d.revenue, 0);
+  const totalPaid = settlements.filter(s => s.status === "paid").reduce((s, x) => s + x.amount, 0);
+  const totalPending = settlements.filter(s => s.status === "pending").reduce((s, x) => s + x.amount, 0);
 
   return (
     <AppLayout title="정산/비용" requiredRole="brand">
@@ -28,7 +31,7 @@ export default function BrandSettlementsPage() {
         </div>
 
         <div className="bg-card border border-card-border rounded-xl overflow-hidden">
-          {mySettlements.length === 0 ? (
+          {settlements.length === 0 ? (
             <EmptyState icon={Wallet} title="정산 내역 없음" description="커미션 정산 내역이 여기에 표시됩니다." />
           ) : (
             <table className="w-full text-sm">
@@ -42,7 +45,7 @@ export default function BrandSettlementsPage() {
                 </tr>
               </thead>
               <tbody>
-                {mySettlements.map(s => (
+                {settlements.map(s => (
                   <tr key={s.id} data-testid={`row-settlement-${s.id}`} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
                     <td className="px-4 py-3 text-right tabular-nums font-semibold">{formatKRW(s.amount)}</td>
                     <td className="px-4 py-3"><StatusBadge label={settlementStatusLabel[s.status]} variant={getSettlementStatusVariant(s.status)} /></td>

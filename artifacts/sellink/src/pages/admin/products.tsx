@@ -2,7 +2,12 @@ import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
-import { mockProducts } from "@/data/mockProducts";
+import {
+  useListProducts,
+  useUpdateProductStatus,
+  getListProductsQueryKey,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { formatKRW, formatDate, formatPercent } from "@/utils/format";
 import { getProductStatusVariant, productStatusLabel } from "@/utils/status";
 import { Search, Package } from "lucide-react";
@@ -12,16 +17,36 @@ export default function AdminProductsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const filtered = mockProducts.filter(p => {
-    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || p.brandName.toLowerCase().includes(search.toLowerCase());
-    const matchStatus = statusFilter === "all" || p.status === statusFilter;
-    return matchSearch && matchStatus;
+  const { data: products = [] } = useListProducts({
+    status: statusFilter !== "all" ? statusFilter : undefined,
+    search: search || undefined,
   });
 
-  const approve = (name: string) => toast({ title: "승인 완료", description: `'${name}' 상품이 판매 중으로 변경되었습니다.` });
-  const reject = (name: string) => toast({ title: "반려", description: `'${name}' 상품이 반려되었습니다.`, variant: "destructive" });
-  const pause = (name: string) => toast({ title: "일시중지", description: `'${name}' 상품이 일시중지되었습니다.` });
+  const updateStatus = useUpdateProductStatus({
+    mutation: {
+      onSuccess: () => void queryClient.invalidateQueries({ queryKey: getListProductsQueryKey() }),
+    },
+  });
+
+  const approve = (id: string, name: string) => {
+    updateStatus.mutate({ id, data: { status: "active" } }, {
+      onSuccess: () => toast({ title: "승인 완료", description: `'${name}' 상품이 판매 중으로 변경되었습니다.` }),
+    });
+  };
+
+  const reject = (id: string, name: string) => {
+    updateStatus.mutate({ id, data: { status: "rejected" } }, {
+      onSuccess: () => toast({ title: "반려", description: `'${name}' 상품이 반려되었습니다.`, variant: "destructive" }),
+    });
+  };
+
+  const pause = (id: string, name: string) => {
+    updateStatus.mutate({ id, data: { status: "paused" } }, {
+      onSuccess: () => toast({ title: "일시중지", description: `'${name}' 상품이 일시중지되었습니다.` }),
+    });
+  };
 
   return (
     <AppLayout title="상품 관리" requiredRole="admin">
@@ -41,45 +66,47 @@ export default function AdminProductsPage() {
         </div>
 
         <div className="bg-card border border-card-border rounded-xl overflow-hidden">
-          {filtered.length === 0 ? (
+          {products.length === 0 ? (
             <EmptyState icon={Package} title="상품 없음" />
           ) : (
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border bg-muted/40">
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">상품명</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">브랜드</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">카테고리</th>
-                  <th className="text-right px-4 py-3 font-medium text-muted-foreground">판매가</th>
-                  <th className="text-right px-4 py-3 font-medium text-muted-foreground">커미션율</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">상태</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">등록일</th>
-                  <th className="text-right px-4 py-3 font-medium text-muted-foreground">관리</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map(p => (
-                  <tr key={p.id} data-testid={`row-product-${p.id}`} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
-                    <td className="px-4 py-3 font-medium text-foreground">{p.name}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{p.brandName}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{p.category}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">{formatKRW(p.price)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">{formatPercent(p.commissionRate)}</td>
-                    <td className="px-4 py-3"><StatusBadge label={productStatusLabel[p.status]} variant={getProductStatusVariant(p.status)} /></td>
-                    <td className="px-4 py-3 text-muted-foreground">{formatDate(p.createdAt)}</td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        {p.status === "pending" && <>
-                          <button data-testid={`button-approve-${p.id}`} onClick={() => approve(p.name)} className="text-xs px-2.5 py-1 bg-primary text-primary-foreground rounded-lg hover:opacity-90">승인</button>
-                          <button data-testid={`button-reject-${p.id}`} onClick={() => reject(p.name)} className="text-xs px-2.5 py-1 bg-destructive/10 text-destructive rounded-lg hover:bg-destructive/20">반려</button>
-                        </>}
-                        {p.status === "active" && <button data-testid={`button-pause-${p.id}`} onClick={() => pause(p.name)} className="text-xs px-2.5 py-1 bg-muted text-muted-foreground rounded-lg hover:bg-border">일시중지</button>}
-                      </div>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-muted/40">
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">상품명</th>
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">브랜드</th>
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">카테고리</th>
+                    <th className="text-right px-4 py-3 font-medium text-muted-foreground">판매가</th>
+                    <th className="text-right px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">커미션율</th>
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground">상태</th>
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden lg:table-cell">등록일</th>
+                    <th className="text-right px-4 py-3 font-medium text-muted-foreground">관리</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {products.map(p => (
+                    <tr key={p.id} data-testid={`row-product-${p.id}`} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
+                      <td className="px-4 py-3 font-medium text-foreground">{p.name}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{p.brandName}</td>
+                      <td className="px-4 py-3 text-muted-foreground hidden md:table-cell">{p.category}</td>
+                      <td className="px-4 py-3 text-right tabular-nums">{formatKRW(p.price)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums hidden sm:table-cell">{formatPercent(p.commissionRate)}</td>
+                      <td className="px-4 py-3"><StatusBadge label={productStatusLabel[p.status]} variant={getProductStatusVariant(p.status)} /></td>
+                      <td className="px-4 py-3 text-muted-foreground hidden lg:table-cell">{formatDate(p.createdAt)}</td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {p.status === "pending" && <>
+                            <button data-testid={`button-approve-${p.id}`} onClick={() => approve(p.id, p.name)} disabled={updateStatus.isPending} className="text-xs px-2.5 py-1 bg-primary text-primary-foreground rounded-lg hover:opacity-90 disabled:opacity-60">승인</button>
+                            <button data-testid={`button-reject-${p.id}`} onClick={() => reject(p.id, p.name)} disabled={updateStatus.isPending} className="text-xs px-2.5 py-1 bg-destructive/10 text-destructive rounded-lg hover:bg-destructive/20 disabled:opacity-60">반려</button>
+                          </>}
+                          {p.status === "active" && <button data-testid={`button-pause-${p.id}`} onClick={() => pause(p.id, p.name)} disabled={updateStatus.isPending} className="text-xs px-2.5 py-1 bg-muted text-muted-foreground rounded-lg hover:bg-border disabled:opacity-60">일시중지</button>}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>

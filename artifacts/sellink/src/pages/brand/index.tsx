@@ -2,9 +2,11 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { StatCard } from "@/components/common/StatCard";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { useAuth } from "@/contexts/AuthContext";
-import { mockDeals } from "@/data/mockDeals";
-import { mockProducts } from "@/data/mockProducts";
-import { mockSettlements } from "@/data/mockSettlements";
+import {
+  useGetBrandDashboard,
+  useListDeals,
+  useListProducts,
+} from "@workspace/api-client-react";
 import { formatKRW, formatDate, formatNumber } from "@/utils/format";
 import { getDealStatusVariant, dealStatusLabel } from "@/utils/status";
 import { Package, Handshake, TrendingUp, Wallet } from "lucide-react";
@@ -12,25 +14,22 @@ import { Link } from "wouter";
 
 export default function BrandDashboard() {
   const { currentUser } = useAuth();
-  const myProducts = mockProducts.filter(p => p.brandId === currentUser?.id);
-  const myDeals = mockDeals.filter(d => d.brandId === currentUser?.id);
 
-  const activeProducts = myProducts.filter(p => p.status === "active").length;
-  const activeDeals = myDeals.filter(d => d.status === "in_progress").length;
-  const totalRevenue = myDeals.reduce((s, d) => s + d.revenue, 0);
-  const totalCommission = myDeals.reduce((s, d) => s + d.linkerCommission + d.creatorCommission, 0);
+  const { data: stats } = useGetBrandDashboard();
+  const { data: deals } = useListDeals({ brandId: currentUser?.id });
+  const { data: products } = useListProducts({ brandId: currentUser?.id });
 
-  const recentDeals = [...myDeals].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()).slice(0, 5);
-  const topProducts = [...myProducts].sort((a, b) => b.revenue - a.revenue).slice(0, 4);
+  const recentDeals = [...(deals ?? [])].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()).slice(0, 5);
+  const topProducts = [...(products ?? [])].sort((a, b) => (b.revenue ?? 0) - (a.revenue ?? 0)).slice(0, 4);
 
   return (
     <AppLayout title="브랜드 대시보드" requiredRole="brand">
       <div className="space-y-5">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <StatCard label="등록 상품" value={activeProducts} icon={Package} iconColor="text-primary" />
-          <StatCard label="진행 중 딜" value={activeDeals} icon={Handshake} iconColor="text-emerald-600" />
-          <StatCard label="총 매출" value={formatKRW(totalRevenue)} icon={TrendingUp} iconColor="text-violet-600" />
-          <StatCard label="커미션 비용" value={formatKRW(totalCommission)} icon={Wallet} iconColor="text-amber-600" />
+          <StatCard label="등록 상품" value={stats?.totalProducts ?? 0} icon={Package} iconColor="text-primary" />
+          <StatCard label="진행 중 딜" value={stats?.activeDeals ?? 0} icon={Handshake} iconColor="text-emerald-600" />
+          <StatCard label="이번달 매출" value={formatKRW(stats?.monthlySales ?? 0)} icon={TrendingUp} iconColor="text-violet-600" />
+          <StatCard label="커미션 비용" value={formatKRW(stats?.totalCommission ?? 0)} icon={Wallet} iconColor="text-amber-600" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -76,11 +75,11 @@ export default function BrandDashboard() {
                     <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground shrink-0">{i + 1}</div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium text-foreground truncate">{p.name}</div>
-                      <div className="text-xs text-muted-foreground">{p.category} · 딜 {p.activeDeals}건</div>
+                      <div className="text-xs text-muted-foreground">{p.category} · 딜 {p.activeDeals ?? 0}건</div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="text-sm font-semibold text-foreground whitespace-nowrap">{formatKRW(p.revenue)}</div>
-                      <div className="text-xs text-muted-foreground">{formatNumber(p.salesCount)}건</div>
+                      <div className="text-sm font-semibold text-foreground whitespace-nowrap">{formatKRW(p.revenue ?? 0)}</div>
+                      <div className="text-xs text-muted-foreground">{formatNumber(p.salesCount ?? 0)}건</div>
                     </div>
                   </div>
                 ))}

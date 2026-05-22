@@ -2,24 +2,24 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useAuth } from "@/contexts/AuthContext";
-import { mockDeals } from "@/data/mockDeals";
+import { useListDeals } from "@workspace/api-client-react";
 import { formatKRW, formatDate, formatNumber } from "@/utils/format";
 import { getDealStatusVariant, dealStatusLabel } from "@/utils/status";
 import { Handshake } from "lucide-react";
 
 export default function BrandDealsPage() {
   const { currentUser } = useAuth();
-  const myDeals = mockDeals.filter(d => d.brandId === currentUser?.id);
+  const { data: deals = [] } = useListDeals({ brandId: currentUser?.id });
 
-  const totalRevenue = myDeals.reduce((s, d) => s + d.revenue, 0);
-  const totalCommission = myDeals.reduce((s, d) => s + d.linkerCommission + d.creatorCommission, 0);
+  const totalRevenue = deals.reduce((s, d) => s + d.revenue, 0);
+  const totalCommission = deals.reduce((s, d) => s + d.linkerCommission + d.creatorCommission, 0);
 
   return (
     <AppLayout title="딜 현황" requiredRole="brand">
       <div className="space-y-4">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {(["proposed", "in_progress", "completed", "rejected"] as const).map(status => {
-            const count = myDeals.filter(d => d.status === status).length;
+            const count = deals.filter(d => d.status === status).length;
             return (
               <div key={status} className="bg-card border border-card-border rounded-xl p-4 text-center">
                 <div className="text-2xl font-bold text-foreground">{count}</div>
@@ -41,7 +41,7 @@ export default function BrandDealsPage() {
         </div>
 
         <div className="bg-card border border-card-border rounded-xl overflow-hidden">
-          {myDeals.length === 0 ? (
+          {deals.length === 0 ? (
             <EmptyState icon={Handshake} title="딜 없음" description="링커가 크리에이터에게 상품을 제안하면 여기에 표시됩니다." />
           ) : (
             <div className="overflow-x-auto">
@@ -59,7 +59,7 @@ export default function BrandDealsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {myDeals.map(d => (
+                  {deals.map(d => (
                     <tr key={d.id} data-testid={`row-deal-${d.id}`} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
                       <td className="px-4 py-3 font-medium text-foreground">{d.productName}</td>
                       <td className="px-4 py-3 text-muted-foreground">{d.creatorName}</td>

@@ -12,11 +12,12 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children, title, requiredRole }: AppLayoutProps) {
-  const { currentUser, isAuthenticated } = useAuth();
+  const { currentUser, isAuthenticated, isLoading } = useAuth();
   const [, setLocation] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
+    if (isLoading) return;
     if (!isAuthenticated) {
       setLocation("/login");
       return;
@@ -30,7 +31,15 @@ export function AppLayout({ children, title, requiredRole }: AppLayoutProps) {
         setLocation(dashboards[currentUser.role] ?? "/login");
       }
     }
-  }, [isAuthenticated, currentUser, requiredRole, setLocation]);
+  }, [isLoading, isAuthenticated, currentUser, requiredRole, setLocation]);
+
+  if (isLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-background">
+        <div className="text-muted-foreground text-sm">로딩 중...</div>
+      </div>
+    );
+  }
 
   if (!isAuthenticated || !currentUser) return null;
 
