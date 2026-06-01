@@ -16,7 +16,7 @@ function mapProduct(row: Record<string, unknown>, activeDeals: number, salesCoun
   };
 }
 
-router.get("/products", requireAuth, async (req, res) => {
+router.get("/products", async (req, res) => {
   const { category, status, brandId, search } = req.query as Record<string, string | undefined>;
   const conditions = [];
   if (category) conditions.push(eq(productsTable.category, category));
@@ -94,7 +94,7 @@ router.post("/products", requireAuth, requireRole("brand"), async (req, res) => 
   res.status(201).json(mapProduct({ ...product, brandName: brand?.name ?? "" } as Record<string, unknown>, 0, 0, 0));
 });
 
-router.get("/products/:id", requireAuth, async (req, res) => {
+router.get("/products/:id", async (req, res) => {
   const brandAlias = db.select({ id: usersTable.id, name: usersTable.name }).from(usersTable).as("brand");
   const [row] = await db
     .select({

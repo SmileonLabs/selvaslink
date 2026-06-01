@@ -50,7 +50,7 @@ async function getDealById(id: string) {
   };
 }
 
-router.get("/deals", requireAuth, async (req, res) => {
+router.get("/deals", async (req, res) => {
   const { linkerId, creatorId, brandId, status, productId } = req.query as Record<string, string | undefined>;
   const conditions = [];
   if (linkerId) conditions.push(eq(dealsTable.linkerId, linkerId));
@@ -135,7 +135,7 @@ router.post("/deals", requireAuth, async (req, res) => {
   res.status(201).json(result);
 });
 
-router.get("/deals/:id", requireAuth, async (req, res) => {
+router.get("/deals/:id", async (req, res) => {
   const deal = await getDealById(String(req.params["id"]));
   if (!deal) { res.status(404).json({ message: "딜을 찾을 수 없습니다." }); return; }
   res.json(deal);

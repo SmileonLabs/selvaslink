@@ -63,7 +63,7 @@ router.patch("/users/:id/status", requireAuth, requireRole("admin"), async (req,
   res.json(updated);
 });
 
-router.get("/creators", requireAuth, async (req, res) => {
+router.get("/creators", async (req, res) => {
   const { linkerId } = req.query as Record<string, string | undefined>;
 
   const linkerAlias = db.select({ id: usersTable.id, name: usersTable.name }).from(usersTable).as("linker");
@@ -100,7 +100,7 @@ router.get("/creators", requireAuth, async (req, res) => {
   })));
 });
 
-router.get("/creators/:id", requireAuth, async (req, res) => {
+router.get("/creators/:id", async (req, res) => {
   const linkerAlias = db.select({ id: usersTable.id, name: usersTable.name }).from(usersTable).as("linker");
   const creatorUserAlias = db.select({ id: usersTable.id, name: usersTable.name, status: usersTable.status }).from(usersTable).as("creator_user");
 
