@@ -1,5 +1,16 @@
 import { Link } from "wouter";
-import { ArrowRight, TrendingUp, Users, Package } from "lucide-react";
+import {
+  ArrowRight,
+  TrendingUp,
+  Users,
+  Package,
+  Search,
+  ShoppingBag,
+  Truck,
+  ShieldCheck,
+  Tag,
+  Sparkles,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +44,7 @@ function ProductCard({ product }: { product: Product }) {
         <p className="text-xs text-muted-foreground mb-1">{product.brandName}</p>
         <h3 className="font-semibold text-sm leading-snug mb-2 line-clamp-2">{product.name}</h3>
         <p className="font-bold text-primary">{formatPrice(product.price)}</p>
-        {product.activeDeals > 0 && (
+        {(product.activeDeals ?? 0) > 0 && (
           <p className="text-xs text-muted-foreground mt-1">{product.activeDeals}개 딜 진행중</p>
         )}
         <div className="mt-3 flex gap-2">
@@ -150,6 +161,33 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* How It Works */}
+      <section className="container mx-auto px-4 py-14" data-testid="section-how-it-works">
+        <div className="text-center max-w-xl mx-auto mb-10">
+          <Badge className="mb-3 bg-primary/10 text-primary border-primary/20 hover:bg-primary/10">이용 방법</Badge>
+          <h2 className="text-2xl md:text-3xl font-bold mb-3">3단계로 시작하는 공동구매</h2>
+          <p className="text-muted-foreground">복잡한 과정 없이 간단하게 크리에이터 추천 상품을 만나보세요.</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            { icon: Search, step: "01", title: "상품 둘러보기", desc: "크리에이터가 직접 선별한 다양한 상품을 카테고리별로 탐색하세요." },
+            { icon: ShoppingBag, step: "02", title: "장바구니 담기", desc: "마음에 드는 상품을 장바구니에 담고 공동구매 혜택가를 확인하세요." },
+            { icon: Truck, step: "03", title: "주문 & 배송", desc: "간편하게 주문하고 빠르고 안전하게 상품을 받아보세요." },
+          ].map(({ icon: Icon, step, title, desc }) => (
+            <Card key={step} className="relative border hover:shadow-md transition-shadow" data-testid={`how-step-${step}`}>
+              <CardContent className="p-6">
+                <span className="absolute top-4 right-5 text-4xl font-bold text-primary/10">{step}</span>
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+                  <Icon className="h-6 w-6 text-primary" />
+                </div>
+                <h3 className="font-semibold text-lg mb-2">{title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
       {/* Active Deals */}
       {(dealsLoading || featuredDeals.length > 0) && (
         <section className="container mx-auto px-4 py-12" data-testid="section-active-deals">
@@ -195,6 +233,36 @@ export default function HomePage() {
         )}
       </section>
 
+      {/* Why Sellink */}
+      <section className="bg-muted/30 border-y" data-testid="section-why-sellink">
+        <div className="container mx-auto px-4 py-14">
+          <div className="text-center max-w-xl mx-auto mb-10">
+            <Badge className="mb-3 bg-primary/10 text-primary border-primary/20 hover:bg-primary/10">Sellink만의 강점</Badge>
+            <h2 className="text-2xl md:text-3xl font-bold mb-3">왜 Sellink일까요?</h2>
+            <p className="text-muted-foreground">크리에이터와 함께하는 믿을 수 있는 공동구매 경험을 제공합니다.</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[
+              { icon: ShieldCheck, title: "검증된 상품", desc: "크리에이터가 직접 사용하고 추천한 신뢰할 수 있는 상품만 엄선합니다." },
+              { icon: Tag, title: "공동구매 혜택가", desc: "함께 구매하여 더 합리적인 가격으로 원하는 상품을 만나보세요." },
+              { icon: Sparkles, title: "큐레이션", desc: "수많은 상품 중 크리에이터의 안목으로 선별된 제품을 제안합니다." },
+            ].map(({ icon: Icon, title, desc }) => (
+              <Card key={title} className="border bg-background" data-testid={`why-card-${title}`}>
+                <CardContent className="p-6 flex gap-4">
+                  <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                    <Icon className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-1.5">{title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Creators */}
       <section className="container mx-auto px-4 py-12 border-t" data-testid="section-featured-creators">
         <div className="flex items-center justify-between mb-6">
@@ -214,6 +282,23 @@ export default function HomePage() {
             {featuredCreators.map(creator => <CreatorCard key={creator.id} creator={creator} />)}
           </div>
         )}
+      </section>
+
+      {/* Final CTA */}
+      <section className="bg-primary" data-testid="section-cta">
+        <div className="container mx-auto px-4 py-16 text-center">
+          <h2 className="text-2xl md:text-3xl font-bold text-primary-foreground mb-3">
+            지금 바로 공동구매를 시작하세요
+          </h2>
+          <p className="text-primary-foreground/80 mb-8 max-w-lg mx-auto">
+            크리에이터가 추천하는 특별한 상품을 합리적인 가격으로 만나보세요.
+          </p>
+          <Link href="/products">
+            <Button size="lg" variant="secondary" data-testid="button-cta-browse">
+              전체 상품 보기 <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </Link>
+        </div>
       </section>
     </AppLayout>
   );

@@ -40,7 +40,7 @@ function ProductCard({ product }: { product: Product }) {
           <h3 className="font-semibold text-sm leading-snug mb-2 line-clamp-2 hover:text-primary transition-colors cursor-pointer" data-testid={`product-name-${product.id}`}>{product.name}</h3>
         </Link>
         <p className="font-bold text-primary">{formatPrice(product.price)}</p>
-        {product.activeDeals > 0 && (
+        {(product.activeDeals ?? 0) > 0 && (
           <p className="text-xs text-muted-foreground mt-1">{product.activeDeals}개 딜 진행중</p>
         )}
         <div className="mt-3 flex gap-2">
