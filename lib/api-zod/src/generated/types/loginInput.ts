@@ -10,5 +10,5 @@ import type { LoginInputRole } from './loginInputRole';
 export interface LoginInput {
   email: string;
   password?: string;
-  role: LoginInputRole;
+  role?: LoginInputRole;
 }

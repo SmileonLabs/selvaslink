@@ -7,7 +7,7 @@ export const usersTable = pgTable("users", {
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull().default(""),
-  role: text("role", { enum: ["admin", "linker", "creator", "brand"] }).notNull(),
+  role: text("role", { enum: ["admin", "linker", "creator", "brand", "customer"] }).notNull(),
   status: text("status", { enum: ["active", "pending", "suspended"] }).notNull().default("pending"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),

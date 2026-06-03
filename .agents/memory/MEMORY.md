@@ -1,0 +1,1 @@
+- [Orval query hooks need queryKey](orval-query-hooks.md) — passing `query: { enabled }` to generated useX hooks errors TS2741; pass the `getXQueryKey()` getter too.

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "wouter";
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "wouter";
 import { ArrowLeft, CheckCircle, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useCart } from "@/hooks/use-cart";
+import { useAuth } from "@/hooks/use-auth";
+import { createOrder } from "@workspace/api-client-react";
+import type { Order } from "@workspace/api-client-react";
 import { formatPrice } from "@/lib/format";
 
 interface OrderForm {
@@ -20,9 +23,25 @@ interface OrderForm {
 
 export default function CheckoutPage() {
   const { items, totalPrice, clearCart } = useCart();
-  const [isOrdered, setIsOrdered] = useState(false);
+  const { isAuthenticated, isLoading: authLoading, currentUser } = useAuth();
+  const [, setLocation] = useLocation();
+  const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
   const [form, setForm] = useState<OrderForm>({ name: "", phone: "", address: "", addressDetail: "", memo: "" });
   const [errors, setErrors] = useState<Partial<OrderForm>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      setLocation("/login?redirect=/checkout");
+    }
+  }, [authLoading, isAuthenticated, setLocation]);
+
+  useEffect(() => {
+    if (currentUser && !form.name) {
+      setForm(f => ({ ...f, name: currentUser.name }));
+    }
+  }, [currentUser]);
 
   const validate = () => {
     const newErrors: Partial<OrderForm> = {};
@@ -33,17 +52,67 @@ export default function CheckoutPage() {
     return newErrors;
   };
 
-  const handleOrder = () => {
+  const handleOrder = async () => {
+    setSubmitError("");
     const newErrors = validate();
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
-    setIsOrdered(true);
-    clearCart();
+    setIsSubmitting(true);
+    try {
+      const order = await createOrder({
+        recipientName: form.name,
+        phone: form.phone,
+        address: form.address,
+        addressDetail: form.addressDetail || undefined,
+        memo: form.memo || undefined,
+        items: items.map(i => ({ productId: i.productId, quantity: i.quantity })),
+      });
+      setCompletedOrder(order);
+      clearCart();
+    } catch {
+      setSubmitError("주문 처리 중 오류가 발생했습니다. 다시 시도해주세요.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  if (items.length === 0 && !isOrdered) {
+  if (authLoading || !isAuthenticated) {
+    return (
+      <AppLayout>
+        <div className="container mx-auto px-4 py-24 text-center" data-testid="checkout-loading">
+          <p className="text-muted-foreground">불러오는 중...</p>
+        </div>
+      </AppLayout>
+    );
+  }
+
+  if (completedOrder) {
+    return (
+      <AppLayout>
+        <div className="container mx-auto px-4 py-24 text-center max-w-md" data-testid="order-complete">
+          <CheckCircle className="h-20 w-20 text-success mx-auto mb-6" />
+          <h1 className="text-2xl font-bold mb-2">주문이 완료되었습니다</h1>
+          <p className="text-muted-foreground mb-1">주문해 주셔서 감사합니다.</p>
+          <p className="text-sm mb-1">
+            주문번호 <span className="font-semibold text-foreground" data-testid="text-order-number">{completedOrder.orderNumber}</span>
+          </p>
+          <p className="text-muted-foreground text-sm mb-8">결제 금액 {formatPrice(completedOrder.totalAmount)}</p>
+          <div className="flex flex-col gap-2">
+            <Link href={`/orders/${completedOrder.id}`}>
+              <Button className="w-full" data-testid="button-view-order">주문 상세 보기</Button>
+            </Link>
+            <Link href="/products">
+              <Button variant="outline" className="w-full" data-testid="button-continue-shopping">계속 쇼핑하기</Button>
+            </Link>
+          </div>
+        </div>
+      </AppLayout>
+    );
+  }
+
+  if (items.length === 0) {
     return (
       <AppLayout>
         <div className="container mx-auto px-4 py-24 text-center max-w-md" data-testid="empty-checkout">
@@ -52,27 +121,6 @@ export default function CheckoutPage() {
           <Link href="/products">
             <Button data-testid="button-go-products">상품 보러가기</Button>
           </Link>
-        </div>
-      </AppLayout>
-    );
-  }
-
-  if (isOrdered) {
-    return (
-      <AppLayout>
-        <div className="container mx-auto px-4 py-24 text-center max-w-md" data-testid="order-complete">
-          <CheckCircle className="h-20 w-20 text-success mx-auto mb-6" />
-          <h1 className="text-2xl font-bold mb-2">주문이 완료되었습니다</h1>
-          <p className="text-muted-foreground mb-2">주문해 주셔서 감사합니다.</p>
-          <p className="text-muted-foreground text-sm mb-8">주문 확인 후 빠르게 배송해 드리겠습니다.</p>
-          <div className="flex flex-col gap-2">
-            <Link href="/products">
-              <Button className="w-full" data-testid="button-continue-shopping">계속 쇼핑하기</Button>
-            </Link>
-            <Link href="/">
-              <Button variant="outline" className="w-full" data-testid="button-go-home">홈으로</Button>
-            </Link>
-          </div>
         </div>
       </AppLayout>
     );
@@ -155,6 +203,19 @@ export default function CheckoutPage() {
                 </div>
               </CardContent>
             </Card>
+
+            <Card data-testid="section-payment-method">
+              <CardHeader><CardTitle className="text-base">결제 수단</CardTitle></CardHeader>
+              <CardContent>
+                <div className="flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
+                  <CheckCircle className="h-5 w-5 text-primary shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium">간편 결제 (데모)</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">주문 완료 시 결제가 즉시 처리됩니다.</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Order Summary */}
@@ -177,8 +238,10 @@ export default function CheckoutPage() {
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">배송비 포함 여부는 상품별 상이</p>
 
-                <Button className="w-full mt-5" size="lg" onClick={handleOrder} data-testid="button-place-order">
-                  주문 완료
+                {submitError && <p className="text-destructive text-xs mt-3" data-testid="error-submit">{submitError}</p>}
+
+                <Button className="w-full mt-5" size="lg" onClick={handleOrder} disabled={isSubmitting} data-testid="button-place-order">
+                  {isSubmitting ? "결제 처리 중..." : `${formatPrice(totalPrice)} 결제하기`}
                 </Button>
                 <p className="text-xs text-muted-foreground mt-2 text-center">주문 확인 후 배송이 시작됩니다</p>
               </CardContent>

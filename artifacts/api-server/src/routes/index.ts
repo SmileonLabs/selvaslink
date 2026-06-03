@@ -7,6 +7,7 @@ import dealsRouter from "./deals";
 import settlementsRouter from "./settlements";
 import dashboardRouter from "./dashboard";
 import activitiesRouter from "./activities";
+import ordersRouter from "./orders";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(dealsRouter);
 router.use(settlementsRouter);
 router.use(dashboardRouter);
 router.use(activitiesRouter);
+router.use(ordersRouter);
 
 export default router;

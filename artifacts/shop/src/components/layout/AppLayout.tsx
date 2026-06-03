@@ -1,14 +1,29 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, Menu, X, Search, User } from "lucide-react";
+import { ShoppingCart, Menu, X, Search, User, Package, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
+import { useAuth } from "@/hooks/use-auth";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { totalCount } = useCart();
+  const { isAuthenticated, currentUser, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    setLocation("/");
+  };
 
   // Close menu on route change
   useEffect(() => {
@@ -51,7 +66,35 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 <span className="sr-only">장바구니</span>
               </Button>
             </Link>
-            
+
+            {isAuthenticated ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="hidden md:flex" data-testid="button-account-menu">
+                    <User className="h-5 w-5" />
+                    <span className="sr-only">내 계정</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuLabel className="truncate" data-testid="text-account-name">{currentUser?.name}</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild data-testid="link-account-orders">
+                    <Link href="/orders">
+                      <Package className="mr-2 h-4 w-4" /> 주문 내역
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout} data-testid="button-logout">
+                    <LogOut className="mr-2 h-4 w-4" /> 로그아웃
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Link href="/login" className="hidden md:block" data-testid="link-nav-login">
+                <Button variant="ghost" size="sm">로그인</Button>
+              </Link>
+            )}
+
             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)} data-testid="button-mobile-menu">
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               <span className="sr-only">메뉴</span>
@@ -69,6 +112,24 @@ export function AppLayout({ children }: { children: ReactNode }) {
               <Link href="/creators" className="py-2 hover:text-primary transition-colors" data-testid="link-mobile-nav-creators">
                 크리에이터
               </Link>
+              {isAuthenticated ? (
+                <>
+                  <Link href="/orders" className="py-2 hover:text-primary transition-colors" data-testid="link-mobile-nav-orders">
+                    주문 내역
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="py-2 text-left hover:text-primary transition-colors"
+                    data-testid="button-mobile-logout"
+                  >
+                    로그아웃 ({currentUser?.name})
+                  </button>
+                </>
+              ) : (
+                <Link href="/login" className="py-2 hover:text-primary transition-colors" data-testid="link-mobile-nav-login">
+                  로그인 / 회원가입
+                </Link>
+              )}
             </nav>
           </div>
         )}

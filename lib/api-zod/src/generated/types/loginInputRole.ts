@@ -14,4 +14,5 @@ export const LoginInputRole = {
   linker: 'linker',
   creator: 'creator',
   brand: 'brand',
+  customer: 'customer',
 } as const;

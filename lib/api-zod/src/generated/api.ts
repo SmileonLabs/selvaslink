@@ -22,7 +22,7 @@ export const HealthCheckResponse = zod.object({
 export const LoginBody = zod.object({
   "email": zod.string(),
   "password": zod.string().optional(),
-  "role": zod.enum(['admin', 'linker', 'creator', 'brand'])
+  "role": zod.enum(['admin', 'linker', 'creator', 'brand', 'customer']).optional()
 })
 
 export const LoginResponse = zod.object({
@@ -30,11 +30,21 @@ export const LoginResponse = zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
-  "role": zod.enum(['admin', 'linker', 'creator', 'brand']),
+  "role": zod.enum(['admin', 'linker', 'creator', 'brand', 'customer']),
   "status": zod.enum(['active', 'pending', 'suspended']),
   "createdAt": zod.string()
 }),
   "token": zod.string()
+})
+
+
+/**
+ * @summary Customer signup
+ */
+export const SignupBody = zod.object({
+  "name": zod.string(),
+  "email": zod.string(),
+  "password": zod.string()
 })
 
 
@@ -45,9 +55,86 @@ export const GetMeResponse = zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
-  "role": zod.enum(['admin', 'linker', 'creator', 'brand']),
+  "role": zod.enum(['admin', 'linker', 'creator', 'brand', 'customer']),
   "status": zod.enum(['active', 'pending', 'suspended']),
   "createdAt": zod.string()
+})
+
+
+/**
+ * @summary List my orders
+ */
+export const ListOrdersResponseItem = zod.object({
+  "id": zod.string(),
+  "orderNumber": zod.string(),
+  "userId": zod.string(),
+  "recipientName": zod.string(),
+  "phone": zod.string(),
+  "address": zod.string(),
+  "addressDetail": zod.string().nullish(),
+  "memo": zod.string().nullish(),
+  "totalAmount": zod.number(),
+  "status": zod.enum(['paid', 'preparing', 'shipping', 'delivered', 'cancelled']),
+  "paymentMethod": zod.string(),
+  "createdAt": zod.string(),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "productId": zod.string(),
+  "productName": zod.string(),
+  "brandName": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "price": zod.number(),
+  "quantity": zod.number()
+}))
+})
+export const ListOrdersResponse = zod.array(ListOrdersResponseItem)
+
+
+/**
+ * @summary Create an order
+ */
+export const CreateOrderBody = zod.object({
+  "recipientName": zod.string(),
+  "phone": zod.string(),
+  "address": zod.string(),
+  "addressDetail": zod.string().optional(),
+  "memo": zod.string().optional(),
+  "items": zod.array(zod.object({
+  "productId": zod.string(),
+  "quantity": zod.number()
+}))
+})
+
+
+/**
+ * @summary Get order by ID
+ */
+export const GetOrderParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetOrderResponse = zod.object({
+  "id": zod.string(),
+  "orderNumber": zod.string(),
+  "userId": zod.string(),
+  "recipientName": zod.string(),
+  "phone": zod.string(),
+  "address": zod.string(),
+  "addressDetail": zod.string().nullish(),
+  "memo": zod.string().nullish(),
+  "totalAmount": zod.number(),
+  "status": zod.enum(['paid', 'preparing', 'shipping', 'delivered', 'cancelled']),
+  "paymentMethod": zod.string(),
+  "createdAt": zod.string(),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "productId": zod.string(),
+  "productName": zod.string(),
+  "brandName": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "price": zod.number(),
+  "quantity": zod.number()
+}))
 })
 
 
@@ -63,7 +150,7 @@ export const ListUsersResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
-  "role": zod.enum(['admin', 'linker', 'creator', 'brand']),
+  "role": zod.enum(['admin', 'linker', 'creator', 'brand', 'customer']),
   "status": zod.enum(['active', 'pending', 'suspended']),
   "createdAt": zod.string()
 })
@@ -81,7 +168,7 @@ export const GetUserResponse = zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
-  "role": zod.enum(['admin', 'linker', 'creator', 'brand']),
+  "role": zod.enum(['admin', 'linker', 'creator', 'brand', 'customer']),
   "status": zod.enum(['active', 'pending', 'suspended']),
   "createdAt": zod.string()
 })
@@ -103,7 +190,7 @@ export const UpdateUserResponse = zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
-  "role": zod.enum(['admin', 'linker', 'creator', 'brand']),
+  "role": zod.enum(['admin', 'linker', 'creator', 'brand', 'customer']),
   "status": zod.enum(['active', 'pending', 'suspended']),
   "createdAt": zod.string()
 })
@@ -124,7 +211,7 @@ export const UpdateUserStatusResponse = zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
-  "role": zod.enum(['admin', 'linker', 'creator', 'brand']),
+  "role": zod.enum(['admin', 'linker', 'creator', 'brand', 'customer']),
   "status": zod.enum(['active', 'pending', 'suspended']),
   "createdAt": zod.string()
 })

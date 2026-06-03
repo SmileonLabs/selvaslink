@@ -17,12 +17,19 @@ export const LoginInputRole = {
   linker: 'linker',
   creator: 'creator',
   brand: 'brand',
+  customer: 'customer',
 } as const;
 
 export interface LoginInput {
   email: string;
   password?: string;
-  role: LoginInputRole;
+  role?: LoginInputRole;
+}
+
+export interface SignupInput {
+  name: string;
+  email: string;
+  password: string;
 }
 
 export type UserRole = typeof UserRole[keyof typeof UserRole];
@@ -33,6 +40,7 @@ export const UserRole = {
   linker: 'linker',
   creator: 'creator',
   brand: 'brand',
+  customer: 'customer',
 } as const;
 
 export type UserStatus = typeof UserStatus[keyof typeof UserStatus];
@@ -56,6 +64,61 @@ export interface User {
 export interface LoginResult {
   user: User;
   token: string;
+}
+
+export interface OrderItem {
+  id: string;
+  productId: string;
+  productName: string;
+  /** @nullable */
+  brandName?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
+  price: number;
+  quantity: number;
+}
+
+export type OrderStatus = typeof OrderStatus[keyof typeof OrderStatus];
+
+
+export const OrderStatus = {
+  paid: 'paid',
+  preparing: 'preparing',
+  shipping: 'shipping',
+  delivered: 'delivered',
+  cancelled: 'cancelled',
+} as const;
+
+export interface Order {
+  id: string;
+  orderNumber: string;
+  userId: string;
+  recipientName: string;
+  phone: string;
+  address: string;
+  /** @nullable */
+  addressDetail?: string | null;
+  /** @nullable */
+  memo?: string | null;
+  totalAmount: number;
+  status: OrderStatus;
+  paymentMethod: string;
+  createdAt: string;
+  items: OrderItem[];
+}
+
+export interface CreateOrderItemInput {
+  productId: string;
+  quantity: number;
+}
+
+export interface CreateOrderInput {
+  recipientName: string;
+  phone: string;
+  address: string;
+  addressDetail?: string;
+  memo?: string;
+  items: CreateOrderItemInput[];
 }
 
 export interface UserUpdate {

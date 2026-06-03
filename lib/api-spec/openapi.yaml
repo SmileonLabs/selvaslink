@@ -22,6 +22,8 @@ tags:
     description: Settlement management
   - name: dashboard
     description: Dashboard summaries
+  - name: orders
+    description: Order management
 
 paths:
   /healthz:
@@ -58,6 +60,27 @@ paths:
         "401":
           description: Unauthorized
 
+  /auth/signup:
+    post:
+      operationId: signup
+      tags: [auth]
+      summary: Customer signup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupInput"
+      responses:
+        "201":
+          description: Signup successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResult"
+        "409":
+          description: Email already exists
+
   /auth/me:
     get:
       operationId: getMe
@@ -70,6 +93,59 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/User"
+
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List my orders
+      responses:
+        "200":
+          description: List of orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Not found
 
   /users:
     get:
@@ -587,7 +663,7 @@ components:
 
     LoginInput:
       type: object
-      required: [email, role]
+      required: [email]
       properties:
         email:
           type: string
@@ -595,7 +671,18 @@ components:
           type: string
         role:
           type: string
-          enum: [admin, linker, creator, brand]
+          enum: [admin, linker, creator, brand, customer]
+
+    SignupInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
 
     LoginResult:
       type: object
@@ -618,12 +705,93 @@ components:
           type: string
         role:
           type: string
-          enum: [admin, linker, creator, brand]
+          enum: [admin, linker, creator, brand, customer]
         status:
           type: string
           enum: [active, pending, suspended]
         createdAt:
           type: string
+
+    OrderItem:
+      type: object
+      required: [id, productId, productName, price, quantity]
+      properties:
+        id:
+          type: string
+        productId:
+          type: string
+        productName:
+          type: string
+        brandName:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        price:
+          type: number
+        quantity:
+          type: integer
+
+    Order:
+      type: object
+      required: [id, orderNumber, userId, recipientName, phone, address, totalAmount, status, paymentMethod, createdAt, items]
+      properties:
+        id:
+          type: string
+        orderNumber:
+          type: string
+        userId:
+          type: string
+        recipientName:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        addressDetail:
+          type: ["string", "null"]
+        memo:
+          type: ["string", "null"]
+        totalAmount:
+          type: number
+        status:
+          type: string
+          enum: [paid, preparing, shipping, delivered, cancelled]
+        paymentMethod:
+          type: string
+        createdAt:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+
+    CreateOrderItemInput:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: string
+        quantity:
+          type: integer
+
+    CreateOrderInput:
+      type: object
+      required: [recipientName, phone, address, items]
+      properties:
+        recipientName:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        addressDetail:
+          type: string
+        memo:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreateOrderItemInput"
 
     UserUpdate:
       type: object

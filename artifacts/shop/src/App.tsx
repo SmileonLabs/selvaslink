@@ -9,7 +9,12 @@ import CreatorsPage from "@/pages/creators";
 import CreatorDetailPage from "@/pages/creator-detail";
 import CartPage from "@/pages/cart";
 import CheckoutPage from "@/pages/checkout";
+import LoginPage from "@/pages/login";
+import SignupPage from "@/pages/signup";
+import OrdersPage from "@/pages/orders";
+import OrderDetailPage from "@/pages/order-detail";
 import NotFound from "@/pages/not-found";
+import { AuthProvider } from "@/hooks/use-auth";
 
 const queryClient = new QueryClient();
 
@@ -23,6 +28,10 @@ function Router() {
       <Route path="/creators/:id" component={CreatorDetailPage} />
       <Route path="/cart" component={CartPage} />
       <Route path="/checkout" component={CheckoutPage} />
+      <Route path="/login" component={LoginPage} />
+      <Route path="/signup" component={SignupPage} />
+      <Route path="/orders" component={OrdersPage} />
+      <Route path="/orders/:id" component={OrderDetailPage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -33,7 +42,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
+          <AuthProvider>
+            <Router />
+          </AuthProvider>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>
