@@ -82,6 +82,7 @@ export type OrderStatus = typeof OrderStatus[keyof typeof OrderStatus];
 
 
 export const OrderStatus = {
+  pending_payment: 'pending_payment',
   paid: 'paid',
   preparing: 'preparing',
   shipping: 'shipping',
@@ -100,10 +101,18 @@ export interface Order {
   addressDetail?: string | null;
   /** @nullable */
   memo?: string | null;
+  /** @nullable */
+  depositorName?: string | null;
   totalAmount: number;
   status: OrderStatus;
   paymentMethod: string;
+  /** @nullable */
+  paidAt?: string | null;
   createdAt: string;
+  /** @nullable */
+  userName?: string | null;
+  /** @nullable */
+  userEmail?: string | null;
   items: OrderItem[];
 }
 
@@ -118,6 +127,7 @@ export interface CreateOrderInput {
   address: string;
   addressDetail?: string;
   memo?: string;
+  depositorName: string;
   items: CreateOrderItemInput[];
 }
 
@@ -450,6 +460,10 @@ export interface BrandDashboard {
   activeCreators: number;
   conversionRate: number;
 }
+
+export type ListAdminOrdersParams = {
+status?: string;
+};
 
 export type ListUsersParams = {
 role?: string;

@@ -10,6 +10,7 @@ export type OrderStatus = typeof OrderStatus[keyof typeof OrderStatus];
 
 
 export const OrderStatus = {
+  pending_payment: 'pending_payment',
   paid: 'paid',
   preparing: 'preparing',
   shipping: 'shipping',

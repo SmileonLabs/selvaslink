@@ -28,6 +28,15 @@ export const userStatusLabel: Record<string, string> = {
   suspended: "정지",
 };
 
+export const orderStatusLabel: Record<string, string> = {
+  pending_payment: "입금 대기",
+  paid: "결제 완료",
+  preparing: "상품 준비중",
+  shipping: "배송중",
+  delivered: "배송 완료",
+  cancelled: "취소됨",
+};
+
 export const roleLabel: Record<string, string> = {
   admin: "최고 관리자",
   linker: "링커",
@@ -83,6 +92,18 @@ export function getUserStatusVariant(status: string): BadgeVariant {
     active: "success",
     pending: "warning",
     suspended: "destructive",
+  };
+  return map[status] ?? "outline";
+}
+
+export function getOrderStatusVariant(status: string): BadgeVariant {
+  const map: Record<string, BadgeVariant> = {
+    pending_payment: "warning",
+    paid: "info",
+    preparing: "secondary",
+    shipping: "info",
+    delivered: "success",
+    cancelled: "destructive",
   };
   return map[status] ?? "outline";
 }

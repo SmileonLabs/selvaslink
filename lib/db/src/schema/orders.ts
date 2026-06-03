@@ -13,9 +13,11 @@ export const ordersTable = pgTable("orders", {
   address: text("address").notNull(),
   addressDetail: text("address_detail"),
   memo: text("memo"),
+  depositorName: text("depositor_name"),
   totalAmount: numeric("total_amount", { precision: 12, scale: 2 }).notNull().default("0"),
-  status: text("status", { enum: ["paid", "preparing", "shipping", "delivered", "cancelled"] }).notNull().default("paid"),
-  paymentMethod: text("payment_method").notNull().default("mock"),
+  status: text("status", { enum: ["pending_payment", "paid", "preparing", "shipping", "delivered", "cancelled"] }).notNull().default("pending_payment"),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  paymentMethod: text("payment_method").notNull().default("bank_transfer"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   LayoutDashboard, Package, Users, Handshake, Wallet,
   ShieldCheck, Link2, Star, LogOut, ChevronRight,
-  ShoppingBag, Megaphone, TrendingUp, BarChart2, X,
+  ShoppingBag, Megaphone, TrendingUp, BarChart2, X, ShoppingCart,
 } from "lucide-react";
 
 interface NavItem {
@@ -19,6 +19,7 @@ const navByRole: Record<string, NavItem[]> = {
     { label: "회원 관리", href: "/admin/users", icon: Users },
     { label: "상품 관리", href: "/admin/products", icon: Package },
     { label: "딜 관리", href: "/admin/deals", icon: Handshake },
+    { label: "주문 관리", href: "/admin/orders", icon: ShoppingCart },
     { label: "정산 관리", href: "/admin/settlements", icon: Wallet },
   ],
   linker: [

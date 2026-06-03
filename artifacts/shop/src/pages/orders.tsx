@@ -10,6 +10,7 @@ import { useListOrders, getListOrdersQueryKey } from "@workspace/api-client-reac
 import { formatPrice, formatDate } from "@/lib/format";
 
 const STATUS_LABEL: Record<string, string> = {
+  pending_payment: "입금 대기",
   paid: "결제 완료",
   preparing: "상품 준비중",
   shipping: "배송중",

@@ -73,10 +73,14 @@ export const ListOrdersResponseItem = zod.object({
   "address": zod.string(),
   "addressDetail": zod.string().nullish(),
   "memo": zod.string().nullish(),
+  "depositorName": zod.string().nullish(),
   "totalAmount": zod.number(),
-  "status": zod.enum(['paid', 'preparing', 'shipping', 'delivered', 'cancelled']),
+  "status": zod.enum(['pending_payment', 'paid', 'preparing', 'shipping', 'delivered', 'cancelled']),
   "paymentMethod": zod.string(),
+  "paidAt": zod.string().nullish(),
   "createdAt": zod.string(),
+  "userName": zod.string().nullish(),
+  "userEmail": zod.string().nullish(),
   "items": zod.array(zod.object({
   "id": zod.string(),
   "productId": zod.string(),
@@ -99,6 +103,7 @@ export const CreateOrderBody = zod.object({
   "address": zod.string(),
   "addressDetail": zod.string().optional(),
   "memo": zod.string().optional(),
+  "depositorName": zod.string(),
   "items": zod.array(zod.object({
   "productId": zod.string(),
   "quantity": zod.number()
@@ -122,10 +127,123 @@ export const GetOrderResponse = zod.object({
   "address": zod.string(),
   "addressDetail": zod.string().nullish(),
   "memo": zod.string().nullish(),
+  "depositorName": zod.string().nullish(),
   "totalAmount": zod.number(),
-  "status": zod.enum(['paid', 'preparing', 'shipping', 'delivered', 'cancelled']),
+  "status": zod.enum(['pending_payment', 'paid', 'preparing', 'shipping', 'delivered', 'cancelled']),
   "paymentMethod": zod.string(),
+  "paidAt": zod.string().nullish(),
   "createdAt": zod.string(),
+  "userName": zod.string().nullish(),
+  "userEmail": zod.string().nullish(),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "productId": zod.string(),
+  "productName": zod.string(),
+  "brandName": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "price": zod.number(),
+  "quantity": zod.number()
+}))
+})
+
+
+/**
+ * @summary List all orders (admin)
+ */
+export const ListAdminOrdersQueryParams = zod.object({
+  "status": zod.coerce.string().optional()
+})
+
+export const ListAdminOrdersResponseItem = zod.object({
+  "id": zod.string(),
+  "orderNumber": zod.string(),
+  "userId": zod.string(),
+  "recipientName": zod.string(),
+  "phone": zod.string(),
+  "address": zod.string(),
+  "addressDetail": zod.string().nullish(),
+  "memo": zod.string().nullish(),
+  "depositorName": zod.string().nullish(),
+  "totalAmount": zod.number(),
+  "status": zod.enum(['pending_payment', 'paid', 'preparing', 'shipping', 'delivered', 'cancelled']),
+  "paymentMethod": zod.string(),
+  "paidAt": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "userName": zod.string().nullish(),
+  "userEmail": zod.string().nullish(),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "productId": zod.string(),
+  "productName": zod.string(),
+  "brandName": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "price": zod.number(),
+  "quantity": zod.number()
+}))
+})
+export const ListAdminOrdersResponse = zod.array(ListAdminOrdersResponseItem)
+
+
+/**
+ * @summary Confirm bank-transfer deposit (admin)
+ */
+export const ConfirmOrderPaymentParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const ConfirmOrderPaymentResponse = zod.object({
+  "id": zod.string(),
+  "orderNumber": zod.string(),
+  "userId": zod.string(),
+  "recipientName": zod.string(),
+  "phone": zod.string(),
+  "address": zod.string(),
+  "addressDetail": zod.string().nullish(),
+  "memo": zod.string().nullish(),
+  "depositorName": zod.string().nullish(),
+  "totalAmount": zod.number(),
+  "status": zod.enum(['pending_payment', 'paid', 'preparing', 'shipping', 'delivered', 'cancelled']),
+  "paymentMethod": zod.string(),
+  "paidAt": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "userName": zod.string().nullish(),
+  "userEmail": zod.string().nullish(),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "productId": zod.string(),
+  "productName": zod.string(),
+  "brandName": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "price": zod.number(),
+  "quantity": zod.number()
+}))
+})
+
+
+/**
+ * @summary Cancel an order (admin)
+ */
+export const CancelOrderParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const CancelOrderResponse = zod.object({
+  "id": zod.string(),
+  "orderNumber": zod.string(),
+  "userId": zod.string(),
+  "recipientName": zod.string(),
+  "phone": zod.string(),
+  "address": zod.string(),
+  "addressDetail": zod.string().nullish(),
+  "memo": zod.string().nullish(),
+  "depositorName": zod.string().nullish(),
+  "totalAmount": zod.number(),
+  "status": zod.enum(['pending_payment', 'paid', 'preparing', 'shipping', 'delivered', 'cancelled']),
+  "paymentMethod": zod.string(),
+  "paidAt": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "userName": zod.string().nullish(),
+  "userEmail": zod.string().nullish(),
   "items": zod.array(zod.object({
   "id": zod.string(),
   "productId": zod.string(),

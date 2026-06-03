@@ -27,6 +27,7 @@ export * from './getLinkerDashboardParams';
 export * from './healthStatus';
 export * from './linkerDashboard';
 export * from './listActivitiesParams';
+export * from './listAdminOrdersParams';
 export * from './listCreatorsParams';
 export * from './listDealsParams';
 export * from './listProductsParams';

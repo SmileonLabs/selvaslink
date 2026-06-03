@@ -19,9 +19,17 @@ export interface Order {
   addressDetail?: string | null;
   /** @nullable */
   memo?: string | null;
+  /** @nullable */
+  depositorName?: string | null;
   totalAmount: number;
   status: OrderStatus;
   paymentMethod: string;
+  /** @nullable */
+  paidAt?: string | null;
   createdAt: string;
+  /** @nullable */
+  userName?: string | null;
+  /** @nullable */
+  userEmail?: string | null;
   items: OrderItem[];
 }

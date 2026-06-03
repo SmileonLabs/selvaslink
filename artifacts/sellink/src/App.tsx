@@ -12,6 +12,7 @@ import AdminDashboard from "@/pages/admin/index";
 import AdminUsersPage from "@/pages/admin/users";
 import AdminProductsPage from "@/pages/admin/products";
 import AdminDealsPage from "@/pages/admin/deals";
+import AdminOrdersPage from "@/pages/admin/orders";
 import AdminSettlementsPage from "@/pages/admin/settlements";
 
 import LinkerDashboard from "@/pages/linker/index";
@@ -45,6 +46,7 @@ function Router() {
       <Route path="/admin/users" component={AdminUsersPage} />
       <Route path="/admin/products" component={AdminProductsPage} />
       <Route path="/admin/deals" component={AdminDealsPage} />
+      <Route path="/admin/orders" component={AdminOrdersPage} />
       <Route path="/admin/settlements" component={AdminSettlementsPage} />
 
       <Route path="/linker" component={LinkerDashboard} />

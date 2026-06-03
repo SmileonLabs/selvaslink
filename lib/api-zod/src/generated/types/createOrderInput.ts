@@ -13,5 +13,6 @@ export interface CreateOrderInput {
   address: string;
   addressDetail?: string;
   memo?: string;
+  depositorName: string;
   items: CreateOrderItemInput[];
 }

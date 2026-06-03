@@ -9,8 +9,11 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { useAuth } from "@/hooks/use-auth";
 import { useGetOrder, getGetOrderQueryKey } from "@workspace/api-client-react";
 import { formatPrice, formatDate } from "@/lib/format";
+import { BANK_INFO } from "@/lib/bank";
+import { Building2 } from "lucide-react";
 
 const STATUS_LABEL: Record<string, string> = {
+  pending_payment: "입금 대기",
   paid: "결제 완료",
   preparing: "상품 준비중",
   shipping: "배송중",
@@ -70,6 +73,38 @@ export default function OrderDetailPage() {
               </div>
               <Badge variant="secondary" className="text-sm" data-testid="text-order-status">{STATUS_LABEL[order.status] ?? order.status}</Badge>
             </div>
+
+            {order.status === "pending_payment" && (
+              <Card className="border-primary/30 bg-primary/5" data-testid="section-deposit-guide">
+                <CardHeader><CardTitle className="text-base flex items-center gap-2"><Building2 className="h-4 w-4 text-primary" /> 입금 계좌 안내</CardTitle></CardHeader>
+                <CardContent className="space-y-2.5 text-sm">
+                  <p className="text-muted-foreground text-xs">아래 계좌로 입금해 주시면 관리자 확인 후 배송이 시작됩니다.</p>
+                  <Separator className="my-1" />
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted-foreground">은행</span>
+                    <span className="font-medium" data-testid="text-bank-name">{BANK_INFO.bankName}</span>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted-foreground">계좌번호</span>
+                    <span className="font-medium tabular-nums" data-testid="text-bank-account">{BANK_INFO.accountNumber}</span>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted-foreground">예금주</span>
+                    <span className="font-medium" data-testid="text-bank-holder">{BANK_INFO.accountHolder}</span>
+                  </div>
+                  {order.depositorName && (
+                    <div className="flex justify-between gap-3">
+                      <span className="text-muted-foreground">입금자명</span>
+                      <span className="font-medium" data-testid="text-depositor">{order.depositorName}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted-foreground">입금 금액</span>
+                    <span className="font-bold text-primary" data-testid="text-deposit-amount">{formatPrice(order.totalAmount)}</span>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
             <Card data-testid="section-order-items">
               <CardHeader><CardTitle className="text-base">주문 상품</CardTitle></CardHeader>

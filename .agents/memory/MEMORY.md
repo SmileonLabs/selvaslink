@@ -1,1 +1,2 @@
 - [Orval query hooks need queryKey](orval-query-hooks.md) — passing `query: { enabled }` to generated useX hooks errors TS2741; pass the `getXQueryKey()` getter too.
+- [Order/payment state transitions](order-state-transitions.md) — change order status via one atomic conditional UPDATE (allowed source in WHERE), never read-then-write; else races break payment state.
