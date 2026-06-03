@@ -339,6 +339,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/Creator"
 
+  /brands:
+    get:
+      operationId: listBrands
+      tags: [users]
+      summary: List brand partners (id and name)
+      responses:
+        "200":
+          description: List of brand partners
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BrandOption"
+
   /products:
     get:
       operationId: listProducts
@@ -354,6 +369,18 @@ paths:
           schema:
             type: string
         - name: brandId
+          in: query
+          schema:
+            type: string
+        - name: registeredById
+          in: query
+          schema:
+            type: string
+        - name: linkerId
+          in: query
+          schema:
+            type: string
+        - name: creatorId
           in: query
           schema:
             type: string
@@ -914,16 +941,42 @@ components:
           type: string
           enum: [active, pending, suspended]
 
+    BrandOption:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+
     Product:
       type: object
-      required: [id, brandId, brandName, name, category, price, commissionRate, description, stockStatus, status, createdAt]
+      required: [id, name, category, price, commissionRate, description, stockStatus, status, createdAt]
       properties:
         id:
           type: string
         brandId:
-          type: string
+          type: ["string", "null"]
         brandName:
-          type: string
+          type: ["string", "null"]
+        registeredById:
+          type: ["string", "null"]
+        registeredByRole:
+          type: ["string", "null"]
+          enum: [linker, brand, creator, admin, null]
+        linkerId:
+          type: ["string", "null"]
+        linkerName:
+          type: ["string", "null"]
+        creatorId:
+          type: ["string", "null"]
+        creatorName:
+          type: ["string", "null"]
+        creatorCommissionRate:
+          type: ["number", "null"]
+        brandCommissionRate:
+          type: ["number", "null"]
         name:
           type: string
         imageUrl:
@@ -990,6 +1043,16 @@ components:
           enum: [in_stock, low_stock, out_of_stock]
         salesLink:
           type: string
+        brandId:
+          type: string
+        linkerId:
+          type: string
+        creatorId:
+          type: string
+        creatorCommissionRate:
+          type: number
+        brandCommissionRate:
+          type: number
 
     ProductUpdate:
       type: object

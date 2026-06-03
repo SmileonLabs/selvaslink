@@ -13,6 +13,15 @@ import { getProductStatusVariant, productStatusLabel } from "@/utils/status";
 import { Search, Package } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+const REGISTRANT_LABELS: Record<string, string> = {
+  linker: "링커", brand: "브랜드", creator: "크리에이터", admin: "관리자",
+};
+
+function registrantLabel(role: string | null | undefined): string {
+  if (!role) return "-";
+  return REGISTRANT_LABELS[role] ?? role;
+}
+
 export default function AdminProductsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -75,6 +84,7 @@ export default function AdminProductsPage() {
                   <tr className="border-b border-border bg-muted/40">
                     <th className="text-left px-4 py-3 font-medium text-muted-foreground">상품명</th>
                     <th className="text-left px-4 py-3 font-medium text-muted-foreground">브랜드</th>
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden lg:table-cell">등록자</th>
                     <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">카테고리</th>
                     <th className="text-right px-4 py-3 font-medium text-muted-foreground">판매가</th>
                     <th className="text-right px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">커미션율</th>
@@ -87,7 +97,8 @@ export default function AdminProductsPage() {
                   {products.map(p => (
                     <tr key={p.id} data-testid={`row-product-${p.id}`} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
                       <td className="px-4 py-3 font-medium text-foreground">{p.name}</td>
-                      <td className="px-4 py-3 text-muted-foreground">{p.brandName}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{p.brandName ?? "미지정"}</td>
+                      <td className="px-4 py-3 text-muted-foreground hidden lg:table-cell">{registrantLabel(p.registeredByRole)}{p.creatorName ? ` · ${p.creatorName}` : ""}</td>
                       <td className="px-4 py-3 text-muted-foreground hidden md:table-cell">{p.category}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{formatKRW(p.price)}</td>
                       <td className="px-4 py-3 text-right tabular-nums hidden sm:table-cell">{formatPercent(p.commissionRate)}</td>

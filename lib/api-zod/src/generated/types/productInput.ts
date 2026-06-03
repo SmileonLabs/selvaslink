@@ -19,4 +19,9 @@ export interface ProductInput {
   caution?: string;
   stockStatus?: ProductInputStockStatus;
   salesLink?: string;
+  brandId?: string;
+  linkerId?: string;
+  creatorId?: string;
+  creatorCommissionRate?: number;
+  brandCommissionRate?: number;
 }

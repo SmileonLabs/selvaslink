@@ -17,12 +17,16 @@ import AdminSettlementsPage from "@/pages/admin/settlements";
 
 import LinkerDashboard from "@/pages/linker/index";
 import LinkerProductsPage from "@/pages/linker/products";
+import LinkerMyProductsPage from "@/pages/linker/my-products";
+import LinkerProductNewPage from "@/pages/linker/products-new";
 import LinkerCreatorsPage from "@/pages/linker/creators";
 import LinkerDealsPage from "@/pages/linker/deals";
 import LinkerSettlementsPage from "@/pages/linker/settlements";
 
 import CreatorDashboard from "@/pages/creator/index";
 import CreatorOffersPage from "@/pages/creator/offers";
+import CreatorMyProductsPage from "@/pages/creator/my-products";
+import CreatorProductNewPage from "@/pages/creator/products-new";
 import CreatorCampaignsPage from "@/pages/creator/campaigns";
 import CreatorEarningsPage from "@/pages/creator/earnings";
 
@@ -51,12 +55,16 @@ function Router() {
 
       <Route path="/linker" component={LinkerDashboard} />
       <Route path="/linker/products" component={LinkerProductsPage} />
+      <Route path="/linker/my-products" component={LinkerMyProductsPage} />
+      <Route path="/linker/products/new" component={LinkerProductNewPage} />
       <Route path="/linker/creators" component={LinkerCreatorsPage} />
       <Route path="/linker/deals" component={LinkerDealsPage} />
       <Route path="/linker/settlements" component={LinkerSettlementsPage} />
 
       <Route path="/creator" component={CreatorDashboard} />
       <Route path="/creator/offers" component={CreatorOffersPage} />
+      <Route path="/creator/my-products" component={CreatorMyProductsPage} />
+      <Route path="/creator/products/new" component={CreatorProductNewPage} />
       <Route path="/creator/campaigns" component={CreatorCampaignsPage} />
       <Route path="/creator/earnings" component={CreatorEarningsPage} />
 

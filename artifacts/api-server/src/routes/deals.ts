@@ -110,6 +110,7 @@ router.post("/deals", requireAuth, async (req, res) => {
   }
   const [product] = await db.select({ brandId: productsTable.brandId }).from(productsTable).where(eq(productsTable.id, body.productId));
   if (!product) { res.status(404).json({ message: "상품을 찾을 수 없습니다." }); return; }
+  if (!product.brandId) { res.status(400).json({ message: "브랜드 파트너가 지정되지 않은 상품은 딜 제안을 할 수 없습니다." }); return; }
 
   const trackingCode = Math.random().toString(36).slice(2, 8).toUpperCase();
   const [deal] = await db.insert(dealsTable).values({

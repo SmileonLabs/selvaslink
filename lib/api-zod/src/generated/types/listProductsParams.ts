@@ -10,5 +10,8 @@ export type ListProductsParams = {
 category?: string;
 status?: string;
 brandId?: string;
+registeredById?: string;
+linkerId?: string;
+creatorId?: string;
 search?: string;
 };

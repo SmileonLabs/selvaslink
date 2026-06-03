@@ -385,19 +385,40 @@ export const GetCreatorResponse = zod.object({
 
 
 /**
+ * @summary List brand partners (id and name)
+ */
+export const ListBrandsResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string()
+})
+export const ListBrandsResponse = zod.array(ListBrandsResponseItem)
+
+
+/**
  * @summary List products
  */
 export const ListProductsQueryParams = zod.object({
   "category": zod.coerce.string().optional(),
   "status": zod.coerce.string().optional(),
   "brandId": zod.coerce.string().optional(),
+  "registeredById": zod.coerce.string().optional(),
+  "linkerId": zod.coerce.string().optional(),
+  "creatorId": zod.coerce.string().optional(),
   "search": zod.coerce.string().optional()
 })
 
 export const ListProductsResponseItem = zod.object({
   "id": zod.string(),
-  "brandId": zod.string(),
-  "brandName": zod.string(),
+  "brandId": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "registeredById": zod.string().nullish(),
+  "registeredByRole": zod.union([zod.literal('linker'),zod.literal('brand'),zod.literal('creator'),zod.literal('admin'),zod.literal(null)]).nullish(),
+  "linkerId": zod.string().nullish(),
+  "linkerName": zod.string().nullish(),
+  "creatorId": zod.string().nullish(),
+  "creatorName": zod.string().nullish(),
+  "creatorCommissionRate": zod.number().nullish(),
+  "brandCommissionRate": zod.number().nullish(),
   "name": zod.string(),
   "imageUrl": zod.string().nullish(),
   "category": zod.string(),
@@ -432,7 +453,12 @@ export const CreateProductBody = zod.object({
   "sellingPoints": zod.array(zod.string()).optional(),
   "caution": zod.string().optional(),
   "stockStatus": zod.enum(['in_stock', 'low_stock', 'out_of_stock']).optional(),
-  "salesLink": zod.string().optional()
+  "salesLink": zod.string().optional(),
+  "brandId": zod.string().optional(),
+  "linkerId": zod.string().optional(),
+  "creatorId": zod.string().optional(),
+  "creatorCommissionRate": zod.number().optional(),
+  "brandCommissionRate": zod.number().optional()
 })
 
 
@@ -445,8 +471,16 @@ export const GetProductParams = zod.object({
 
 export const GetProductResponse = zod.object({
   "id": zod.string(),
-  "brandId": zod.string(),
-  "brandName": zod.string(),
+  "brandId": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "registeredById": zod.string().nullish(),
+  "registeredByRole": zod.union([zod.literal('linker'),zod.literal('brand'),zod.literal('creator'),zod.literal('admin'),zod.literal(null)]).nullish(),
+  "linkerId": zod.string().nullish(),
+  "linkerName": zod.string().nullish(),
+  "creatorId": zod.string().nullish(),
+  "creatorName": zod.string().nullish(),
+  "creatorCommissionRate": zod.number().nullish(),
+  "brandCommissionRate": zod.number().nullish(),
   "name": zod.string(),
   "imageUrl": zod.string().nullish(),
   "category": zod.string(),
@@ -489,8 +523,16 @@ export const UpdateProductBody = zod.object({
 
 export const UpdateProductResponse = zod.object({
   "id": zod.string(),
-  "brandId": zod.string(),
-  "brandName": zod.string(),
+  "brandId": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "registeredById": zod.string().nullish(),
+  "registeredByRole": zod.union([zod.literal('linker'),zod.literal('brand'),zod.literal('creator'),zod.literal('admin'),zod.literal(null)]).nullish(),
+  "linkerId": zod.string().nullish(),
+  "linkerName": zod.string().nullish(),
+  "creatorId": zod.string().nullish(),
+  "creatorName": zod.string().nullish(),
+  "creatorCommissionRate": zod.number().nullish(),
+  "brandCommissionRate": zod.number().nullish(),
   "name": zod.string(),
   "imageUrl": zod.string().nullish(),
   "category": zod.string(),
@@ -523,8 +565,16 @@ export const UpdateProductStatusBody = zod.object({
 
 export const UpdateProductStatusResponse = zod.object({
   "id": zod.string(),
-  "brandId": zod.string(),
-  "brandName": zod.string(),
+  "brandId": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "registeredById": zod.string().nullish(),
+  "registeredByRole": zod.union([zod.literal('linker'),zod.literal('brand'),zod.literal('creator'),zod.literal('admin'),zod.literal(null)]).nullish(),
+  "linkerId": zod.string().nullish(),
+  "linkerName": zod.string().nullish(),
+  "creatorId": zod.string().nullish(),
+  "creatorName": zod.string().nullish(),
+  "creatorCommissionRate": zod.number().nullish(),
+  "brandCommissionRate": zod.number().nullish(),
   "name": zod.string(),
   "imageUrl": zod.string().nullish(),
   "category": zod.string(),

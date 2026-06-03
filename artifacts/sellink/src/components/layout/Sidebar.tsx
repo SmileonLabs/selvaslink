@@ -25,6 +25,7 @@ const navByRole: Record<string, NavItem[]> = {
   linker: [
     { label: "대시보드", href: "/linker", icon: LayoutDashboard },
     { label: "상품 탐색", href: "/linker/products", icon: Package },
+    { label: "내가 등록한 상품", href: "/linker/my-products", icon: ShoppingBag },
     { label: "내 크리에이터", href: "/linker/creators", icon: Star },
     { label: "딜 관리", href: "/linker/deals", icon: Handshake },
     { label: "정산", href: "/linker/settlements", icon: Wallet },
@@ -32,6 +33,7 @@ const navByRole: Record<string, NavItem[]> = {
   creator: [
     { label: "대시보드", href: "/creator", icon: LayoutDashboard },
     { label: "받은 제안", href: "/creator/offers", icon: Megaphone },
+    { label: "내가 등록한 상품", href: "/creator/my-products", icon: ShoppingBag },
     { label: "진행 중 캠페인", href: "/creator/campaigns", icon: TrendingUp },
     { label: "수익/정산", href: "/creator/earnings", icon: Wallet },
   ],

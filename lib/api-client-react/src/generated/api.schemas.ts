@@ -187,6 +187,24 @@ export interface Creator {
   status: CreatorStatus;
 }
 
+export interface BrandOption {
+  id: string;
+  name: string;
+}
+
+/**
+ * @nullable
+ */
+export type ProductRegisteredByRole = typeof ProductRegisteredByRole[keyof typeof ProductRegisteredByRole] | null;
+
+
+export const ProductRegisteredByRole = {
+  linker: 'linker',
+  brand: 'brand',
+  creator: 'creator',
+  admin: 'admin',
+} as const;
+
 export type ProductStockStatus = typeof ProductStockStatus[keyof typeof ProductStockStatus];
 
 
@@ -209,8 +227,26 @@ export const ProductStatus = {
 
 export interface Product {
   id: string;
-  brandId: string;
-  brandName: string;
+  /** @nullable */
+  brandId?: string | null;
+  /** @nullable */
+  brandName?: string | null;
+  /** @nullable */
+  registeredById?: string | null;
+  /** @nullable */
+  registeredByRole?: ProductRegisteredByRole;
+  /** @nullable */
+  linkerId?: string | null;
+  /** @nullable */
+  linkerName?: string | null;
+  /** @nullable */
+  creatorId?: string | null;
+  /** @nullable */
+  creatorName?: string | null;
+  /** @nullable */
+  creatorCommissionRate?: number | null;
+  /** @nullable */
+  brandCommissionRate?: number | null;
   name: string;
   /** @nullable */
   imageUrl?: string | null;
@@ -254,6 +290,11 @@ export interface ProductInput {
   caution?: string;
   stockStatus?: ProductInputStockStatus;
   salesLink?: string;
+  brandId?: string;
+  linkerId?: string;
+  creatorId?: string;
+  creatorCommissionRate?: number;
+  brandCommissionRate?: number;
 }
 
 export interface ProductUpdate {
@@ -478,6 +519,9 @@ export type ListProductsParams = {
 category?: string;
 status?: string;
 brandId?: string;
+registeredById?: string;
+linkerId?: string;
+creatorId?: string;
 search?: string;
 };
 

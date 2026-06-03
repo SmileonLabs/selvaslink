@@ -1,16 +1,23 @@
-import { pgTable, text, timestamp, uuid, numeric, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, numeric } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
+import { creatorsTable } from "./creators";
 
 export const productsTable = pgTable("products", {
   id: uuid("id").primaryKey().defaultRandom(),
-  brandId: uuid("brand_id").notNull().references(() => usersTable.id),
+  brandId: uuid("brand_id").references(() => usersTable.id),
+  registeredById: uuid("registered_by_id").references(() => usersTable.id),
+  registeredByRole: text("registered_by_role", { enum: ["linker", "brand", "creator", "admin"] }),
+  linkerId: uuid("linker_id").references(() => usersTable.id),
+  creatorId: uuid("creator_id").references(() => creatorsTable.id),
   name: text("name").notNull(),
   imageUrl: text("image_url"),
   category: text("category").notNull(),
   price: numeric("price", { precision: 12, scale: 2 }).notNull(),
   commissionRate: numeric("commission_rate", { precision: 5, scale: 2 }).notNull(),
+  creatorCommissionRate: numeric("creator_commission_rate", { precision: 5, scale: 2 }),
+  brandCommissionRate: numeric("brand_commission_rate", { precision: 5, scale: 2 }),
   description: text("description").notNull(),
   targetCustomer: text("target_customer"),
   sellingPoints: text("selling_points").array().notNull().default([]),

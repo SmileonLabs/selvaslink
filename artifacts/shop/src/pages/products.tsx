@@ -50,7 +50,7 @@ function ProductCard({ product }: { product: Product }) {
           <Button
             size="sm"
             disabled={product.stockStatus === "out_of_stock"}
-            onClick={() => addItem({ productId: product.id, name: product.name, price: product.price, imageUrl: product.imageUrl ?? undefined, brandName: product.brandName })}
+            onClick={() => addItem({ productId: product.id, name: product.name, price: product.price, imageUrl: product.imageUrl ?? undefined, brandName: product.brandName ?? undefined })}
             data-testid={`button-add-cart-${product.id}`}
           >
             담기

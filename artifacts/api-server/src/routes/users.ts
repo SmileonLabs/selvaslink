@@ -21,6 +21,14 @@ router.get("/users", requireAuth, requireRole("admin"), async (req, res) => {
   res.json(rows);
 });
 
+router.get("/brands", requireAuth, requireRole("linker", "brand", "creator", "admin"), async (_req, res) => {
+  const rows = await db.select({ id: usersTable.id, name: usersTable.name })
+    .from(usersTable)
+    .where(eq(usersTable.role, "brand"))
+    .orderBy(usersTable.name);
+  res.json(rows);
+});
+
 router.get("/users/:id", requireAuth, async (req, res) => {
   const [user] = await db.select({
     id: usersTable.id,

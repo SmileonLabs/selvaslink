@@ -5,13 +5,32 @@
  * Sellink platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { ProductRegisteredByRole } from './productRegisteredByRole';
 import type { ProductStatus } from './productStatus';
 import type { ProductStockStatus } from './productStockStatus';
 
 export interface Product {
   id: string;
-  brandId: string;
-  brandName: string;
+  /** @nullable */
+  brandId?: string | null;
+  /** @nullable */
+  brandName?: string | null;
+  /** @nullable */
+  registeredById?: string | null;
+  /** @nullable */
+  registeredByRole?: ProductRegisteredByRole;
+  /** @nullable */
+  linkerId?: string | null;
+  /** @nullable */
+  linkerName?: string | null;
+  /** @nullable */
+  creatorId?: string | null;
+  /** @nullable */
+  creatorName?: string | null;
+  /** @nullable */
+  creatorCommissionRate?: number | null;
+  /** @nullable */
+  brandCommissionRate?: number | null;
   name: string;
   /** @nullable */
   imageUrl?: string | null;
