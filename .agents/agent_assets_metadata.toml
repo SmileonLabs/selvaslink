@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "dnNy15KoUKW6rGcubK-B6"
+uri = "file://artifacts/shop/public/products/protein-shake.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "D0srA5ujqDFAfnk8x6-7m"
+uri = "file://artifacts/shop/public/products/collagen-jelly.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "n6z5IJLnRkphW6ajX66kE"
+uri = "file://artifacts/shop/public/products/baby-food.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "BNcaGh7LL07YZUC5jAbAL"
+uri = "file://artifacts/shop/public/products/kids-vitamins.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "Ya4PL-pWxNzjR-sXG2MUI"
+uri = "file://artifacts/shop/public/products/yoga-mat.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "r9Fe5aqQwQCMwUM5Ckbm_"
+uri = "file://artifacts/shop/public/products/resistance-bands.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "SNu2yU2bE6nmskfQjc5Kh"
+uri = "file://artifacts/shop/public/products/diet-tea.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "Zwmx2890qjyIKyMfVsDud"
+uri = "file://artifacts/shop/public/products/baby-wrap.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "RNTR55DBNz0Kq3lrvUzAd"
+uri = "file://artifacts/shop/public/products/smart-jumprope.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "YJOUWtCmz2EDYGDJxfr7P"
+uri = "file://artifacts/shop/public/products/slimming-cream.png"
+type = "image"
+title = "generated_image"
