@@ -1,3 +1,4 @@
 - [Orval query hooks need queryKey](orval-query-hooks.md) — passing `query: { enabled }` to generated useX hooks errors TS2741; pass the `getXQueryKey()` getter too.
 - [Order/payment state transitions](order-state-transitions.md) — change order status via one atomic conditional UPDATE (allowed source in WHERE), never read-then-write; else races break payment state.
 - [Product registration authz](product-registration-authz.md) — multi-role product register/edit; widening a role gate on a record-mutating route requires an owner check; linker designation invariants; brandId nullable.
+- [Vite Fast Refresh + context files](vite-fast-refresh-context.md) — never export a provider component AND a hook/context from one file; split into a no-JSX `*-context.ts` + component-only `.tsx`, else HMR "useX must be used within Provider" crashes.

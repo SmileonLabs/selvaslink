@@ -1,6 +1,6 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { EmptyState } from "@/components/common/EmptyState";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { useListCreators } from "@workspace/api-client-react";
 import { formatKRW, formatFollowers } from "@/utils/format";
 import { platformLabel } from "@/utils/status";

@@ -1,7 +1,7 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { EmptyState } from "@/components/common/EmptyState";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { useListProducts, getListProductsQueryKey } from "@workspace/api-client-react";
 import { formatKRW, formatPercent } from "@/utils/format";
 import { getProductStatusVariant, productStatusLabel } from "@/utils/status";

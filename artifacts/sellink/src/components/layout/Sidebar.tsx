@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import {
   LayoutDashboard, Package, Users, Handshake, Wallet,
   ShieldCheck, Link2, Star, LogOut, ChevronRight,

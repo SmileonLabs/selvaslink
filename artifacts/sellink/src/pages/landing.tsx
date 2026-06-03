@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/auth-context";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import {

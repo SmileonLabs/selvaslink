@@ -72,6 +72,7 @@ B2B SaaS 커머스 딜 플랫폼 — 브랜드 파트너, 링커(중계인), 크
 - `BASE_URL`은 Vite가 주입 (`import.meta.env.BASE_URL`)
 - API 서버는 port 8080, 공유 프록시가 `/api` 경로로 라우팅
 - 프론트엔드는 직접 localhost 포트 접근 금지, 프록시 경유 필수
+- React Context 파일은 Provider 컴포넌트와 hook/context를 한 파일에서 함께 export 금지 (Vite Fast Refresh 깨짐 → "useX must be used within Provider" 크래시). context+hook은 `*-context.ts`(JSX 없음), Provider는 `.tsx`로 분리. 예: `contexts/auth-context.ts` + `contexts/AuthContext.tsx`
 
 ## Pointers
 
