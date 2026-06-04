@@ -161,6 +161,27 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Featured Products */}
+      <section className="container mx-auto px-4 py-12" data-testid="section-featured-products">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-bold">인기 상품</h2>
+          <Link href="/products">
+            <Button variant="ghost" size="sm" data-testid="button-view-all-products">전체 보기 <ArrowRight className="ml-1 h-4 w-4" /></Button>
+          </Link>
+        </div>
+        {productsLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+            {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-64" />)}
+          </div>
+        ) : featuredProducts.length === 0 ? (
+          <p className="text-muted-foreground text-center py-12">등록된 상품이 없습니다.</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+            {featuredProducts.map(product => <ProductCard key={product.id} product={product} />)}
+          </div>
+        )}
+      </section>
+
       {/* How It Works */}
       <section className="container mx-auto px-4 py-14" data-testid="section-how-it-works">
         <div className="text-center max-w-xl mx-auto mb-10">
@@ -211,27 +232,6 @@ export default function HomePage() {
           )}
         </section>
       )}
-
-      {/* Featured Products */}
-      <section className="container mx-auto px-4 py-12" data-testid="section-featured-products">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold">인기 상품</h2>
-          <Link href="/products">
-            <Button variant="ghost" size="sm" data-testid="button-view-all-products">전체 보기 <ArrowRight className="ml-1 h-4 w-4" /></Button>
-          </Link>
-        </div>
-        {productsLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-            {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-64" />)}
-          </div>
-        ) : featuredProducts.length === 0 ? (
-          <p className="text-muted-foreground text-center py-12">등록된 상품이 없습니다.</p>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-            {featuredProducts.map(product => <ProductCard key={product.id} product={product} />)}
-          </div>
-        )}
-      </section>
 
       {/* Why Sellink */}
       <section className="bg-muted/30 border-y" data-testid="section-why-sellink">

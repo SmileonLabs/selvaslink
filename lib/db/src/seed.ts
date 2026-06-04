@@ -22,6 +22,11 @@ const SEED_PRODUCT_NAMES = [
   "글로우핏 다이어트 티",
   "맘케어 순면 포대기",
   "홈핏 스마트 줄넘기",
+  "데일리모드 오버핏 후드 스웨트셔츠",
+  "데일리모드 크루넥 니트 스웨터",
+  "데일리모드 와이드핏 데님 팬츠",
+  "데일리모드 오버사이즈 린넨 셔츠",
+  "데일리모드 클래식 트렌치 코트",
 ];
 
 const SEED_CREATOR_NAMES = [
@@ -59,6 +64,7 @@ export async function runSeedInserts(
       { name: "Mom&Care", email: "brand2@sellink.io", passwordHash, role: "brand", status: "active" },
       { name: "HomeFit", email: "brand3@sellink.io", passwordHash, role: "brand", status: "active" },
       { name: "PetDaily", email: "brand4@sellink.io", passwordHash, role: "brand", status: "pending" },
+      { name: "DailyMode", email: "brand5@sellink.io", passwordHash, role: "brand", status: "active" },
     ])
     .returning();
 
@@ -73,6 +79,7 @@ export async function runSeedInserts(
   const brand1 = byEmail("brand@sellink.io");
   const brand2 = byEmail("brand2@sellink.io");
   const brand3 = byEmail("brand3@sellink.io");
+  const brand5 = byEmail("brand5@sellink.io");
 
   const creators = await tx
     .insert(creatorsTable)
@@ -100,6 +107,11 @@ export async function runSeedInserts(
       { brandId: brand1.id, name: "글로우핏 다이어트 티", imageUrl: "/shop/products/diet-tea.png", category: "식품/건강", price: "22000", commissionRate: "14", description: "식이 관리를 돕는 천연 허브 블렌딩 티입니다. 카페인을 첨가하지 않아 자기 전에도 부담 없이 즐길 수 있으며, 깔끔하고 은은한 풍미로 데일리 티로 마시기 좋습니다. 따뜻하게 또는 차갑게 우려 취향껏 즐기세요.", targetCustomer: "건강한 식이 관리에 관심 있는 분", sellingPoints: ["천연 허브 블렌딩", "카페인 무첨가", "은은한 풍미", "온·냉 모두 가능"], caution: "본 제품은 의약품이 아니며 균형 잡힌 식단·운동과 병행할 때 도움이 됩니다. 특정 허브에 알레르기가 있는 경우 성분을 확인 후 드세요.", stockStatus: "low_stock", status: "active" },
       { brandId: brand2.id, name: "맘케어 순면 포대기", imageUrl: "/shop/products/baby-wrap.png", category: "육아", price: "35000", commissionRate: "10", description: "신생아의 연약한 피부를 위한 100% 순면 포대기입니다. 피부 자극을 최소화한 저자극 원단으로 사계절 사용이 가능하며, 통기성이 좋아 땀이 많은 아기도 보송하게 감싸줍니다. 세탁 후에도 형태가 잘 유지됩니다.", targetCustomer: "신생아를 둔 부모", sellingPoints: ["100% 순면", "피부 저자극 원단", "사계절 사용", "우수한 통기성"], caution: "첫 사용 전 한 번 세탁 후 사용하세요. 표백제 사용을 피하고 직사광선에서 건조하면 변형될 수 있습니다.", stockStatus: "in_stock", status: "active" },
       { brandId: brand3.id, name: "홈핏 스마트 줄넘기", imageUrl: "/shop/products/smart-jumprope.png", category: "운동/헬스", price: "48000", commissionRate: "16", description: "운동량을 자동으로 기록하는 스마트 줄넘기입니다. 횟수와 소모 칼로리, 운동 시간을 LCD 화면에 실시간으로 표시하며, USB 충전식으로 건전지 교체가 필요 없습니다. 무선 모드를 지원해 좁은 실내에서도 층간소음 걱정 없이 운동할 수 있습니다.", targetCustomer: "실내 유산소 운동을 찾는 전 연령대", sellingPoints: ["횟수·칼로리 자동 기록", "LCD 실시간 표시", "USB 충전식", "무선 모드 지원"], caution: "충전 중에는 사용하지 마세요. 물에 직접 닿지 않도록 하고 사용 후 마른 천으로 닦아 보관하세요.", stockStatus: "in_stock", status: "pending" },
+      { brandId: brand5.id, name: "데일리모드 오버핏 후드 스웨트셔츠", imageUrl: "/shop/products/hoodie-sweatshirt.png", category: "의류", price: "49000", commissionRate: "17", description: "부드러운 기모 안감으로 포근하게 입는 오버핏 후드 스웨트셔츠입니다. 적당한 두께의 코튼 혼방 원단으로 사계절 활용도가 높으며, 떨어지는 핏과 넉넉한 품으로 편안한 데일리룩을 완성합니다. 군더더기 없는 디자인으로 누구나 부담 없이 매치할 수 있습니다.", targetCustomer: "편안한 데일리룩을 찾는 10-30대", sellingPoints: ["기모 안감", "코튼 혼방 원단", "오버핏 실루엣", "데일리 활용"], caution: "첫 세탁 시 단독으로 찬물 세탁을 권장합니다. 건조기 사용 시 수축될 수 있습니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 크루넥 니트 스웨터", imageUrl: "/shop/products/knit-sweater.png", category: "의류", price: "59000", commissionRate: "16", description: "부드러운 감촉과 탄탄한 짜임이 돋보이는 크루넥 니트 스웨터입니다. 보풀이 적은 고급 아크릴 혼방사로 형태 변형이 적고 관리가 편리하며, 베이직한 라운드넥 디자인으로 이너부터 단독 착용까지 다양하게 연출할 수 있습니다.", targetCustomer: "베이직한 니트를 찾는 20-40대", sellingPoints: ["보풀 적은 혼방사", "탄탄한 짜임", "형태 안정성", "데일리 베이직"], caution: "변형 방지를 위해 손세탁 또는 드라이클리닝을 권장합니다. 옷걸이 보관 시 늘어날 수 있어 접어서 보관하세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 와이드핏 데님 팬츠", imageUrl: "/shop/products/denim-pants.png", category: "의류", price: "54000", commissionRate: "15", description: "트렌디한 실루엣의 와이드핏 데님 팬츠입니다. 적당한 무게감의 데님 원단으로 자연스러운 주름과 핏을 살렸으며, 다리 라인을 편안하게 감싸 활동성이 뛰어납니다. 어떤 상의와도 잘 어울려 매일 손이 가는 기본 데님입니다.", targetCustomer: "와이드 데님을 즐기는 10-30대", sellingPoints: ["와이드핏 실루엣", "적당한 무게감", "뛰어난 활동성", "데일리 매치"], caution: "이염될 수 있으니 밝은 의류와 분리 세탁하세요. 뒤집어 세탁하면 색 빠짐을 줄일 수 있습니다.", stockStatus: "low_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 오버사이즈 린넨 셔츠", imageUrl: "/shop/products/linen-shirt.png", category: "의류", price: "45000", commissionRate: "16", description: "통기성이 우수한 린넨 혼방 소재의 오버사이즈 셔츠입니다. 여름철에도 시원하게 착용할 수 있으며, 자연스러운 구김이 멋스러운 분위기를 더합니다. 단독으로도, 가볍게 걸치는 아우터로도 활용도가 높은 여름 필수 아이템입니다.", targetCustomer: "여름 데일리룩을 찾는 20-40대", sellingPoints: ["우수한 통기성", "린넨 혼방 소재", "오버사이즈 핏", "다양한 연출"], caution: "린넨 특성상 구김이 생길 수 있습니다. 고온 다림질 시 변색될 수 있으니 중온으로 다려주세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 클래식 트렌치 코트", imageUrl: "/shop/products/trench-coat.png", category: "의류", price: "129000", commissionRate: "14", description: "시즌리스로 활용 가능한 클래식 트렌치 코트입니다. 탄탄한 코튼 개버딘 원단에 더블 브레스트 디자인과 허리 벨트로 세련된 실루엣을 완성합니다. 간절기 아우터로 제격이며, 캐주얼부터 포멀룩까지 폭넓게 매치할 수 있습니다.", targetCustomer: "클래식한 아우터를 찾는 20-50대", sellingPoints: ["코튼 개버딘 원단", "더블 브레스트", "허리 벨트 포함", "시즌리스 아이템"], caution: "오염 시 드라이클리닝을 권장합니다. 장기간 보관 시 통풍이 잘 되는 곳에 옷걸이에 걸어 보관하세요.", stockStatus: "in_stock", status: "active" },
     ])
     .returning();
 

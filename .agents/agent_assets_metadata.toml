@@ -60,3 +60,33 @@ id = "YJOUWtCmz2EDYGDJxfr7P"
 uri = "file://artifacts/shop/public/products/slimming-cream.png"
 type = "image"
 title = "generated_image"
+
+[[generated]]
+id = "mD8EpO7LoPIXLJdjysLnA"
+uri = "file://artifacts/shop/public/products/hoodie-sweatshirt.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "J7gAwtGTd6XCKecGPfuy2"
+uri = "file://artifacts/shop/public/products/knit-sweater.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "fj5aaQdju__dXZNUPRaMm"
+uri = "file://artifacts/shop/public/products/denim-pants.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "Ho1M9H9pwTcbfJWoRyhiq"
+uri = "file://artifacts/shop/public/products/linen-shirt.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "dU41p0F028MkRMgQT-PDU"
+uri = "file://artifacts/shop/public/products/trench-coat.png"
+type = "image"
+title = "generated_image"
