@@ -16,6 +16,9 @@ import OrderDetailPage from "@/pages/order-detail";
 import TermsPage from "@/pages/terms";
 import PrivacyPage from "@/pages/privacy";
 import BusinessPage from "@/pages/business";
+import FaqPage from "@/pages/faq";
+import NoticesPage from "@/pages/notices";
+import InquiryPage from "@/pages/inquiry";
 import NotFound from "@/pages/not-found";
 import { AuthProvider } from "@/hooks/use-auth";
 
@@ -38,6 +41,9 @@ function Router() {
       <Route path="/terms" component={TermsPage} />
       <Route path="/privacy" component={PrivacyPage} />
       <Route path="/business" component={BusinessPage} />
+      <Route path="/faq" component={FaqPage} />
+      <Route path="/notices" component={NoticesPage} />
+      <Route path="/inquiry" component={InquiryPage} />
       <Route component={NotFound} />
     </Switch>
   );

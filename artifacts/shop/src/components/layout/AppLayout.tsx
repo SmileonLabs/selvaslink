@@ -157,9 +157,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <div>
             <h4 className="font-semibold mb-4 text-foreground">고객 센터</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>FAQ</li>
-              <li>공지사항</li>
-              <li>1:1 문의</li>
+              <li><Link href="/faq" className="hover:text-primary" data-testid="link-footer-faq">FAQ</Link></li>
+              <li><Link href="/notices" className="hover:text-primary" data-testid="link-footer-notices">공지사항</Link></li>
+              <li><Link href="/inquiry" className="hover:text-primary" data-testid="link-footer-inquiry">1:1 문의</Link></li>
             </ul>
           </div>
           <div>
