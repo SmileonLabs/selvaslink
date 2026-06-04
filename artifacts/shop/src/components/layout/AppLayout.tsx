@@ -165,9 +165,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <div>
             <h4 className="font-semibold mb-4 text-foreground">회사 정보</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>이용약관</li>
-              <li>개인정보처리방침</li>
-              <li>사업자정보확인</li>
+              <li><Link href="/terms" className="hover:text-primary" data-testid="link-footer-terms">이용약관</Link></li>
+              <li><Link href="/privacy" className="hover:text-primary" data-testid="link-footer-privacy">개인정보처리방침</Link></li>
+              <li><Link href="/business" className="hover:text-primary" data-testid="link-footer-business">사업자정보확인</Link></li>
             </ul>
           </div>
         </div>
