@@ -50,13 +50,69 @@ export interface SeedCounts {
   deals: number;
 }
 
+type SeedMode = "full" | "additive";
+
+async function insertUsersForMode(
+  tx: SeedTx,
+  values: (typeof usersTable.$inferInsert)[],
+  mode: SeedMode,
+): Promise<(typeof usersTable.$inferSelect)[]> {
+  if (mode === "additive") {
+    const existing = await tx.select({ email: usersTable.email }).from(usersTable);
+    const have = new Set(existing.map((u) => u.email));
+    const missing = values.filter((v) => !have.has(v.email));
+    if (missing.length > 0) {
+      await tx.insert(usersTable).values(missing);
+    }
+    return tx.select().from(usersTable);
+  }
+  return tx.insert(usersTable).values(values).returning();
+}
+
+async function insertCreatorsForMode(
+  tx: SeedTx,
+  values: (typeof creatorsTable.$inferInsert)[],
+  mode: SeedMode,
+): Promise<(typeof creatorsTable.$inferSelect)[]> {
+  if (mode === "additive") {
+    const existing = await tx
+      .select({ name: creatorsTable.channelName })
+      .from(creatorsTable);
+    const have = new Set(existing.map((c) => c.name));
+    const missing = values.filter((v) => !have.has(v.channelName));
+    if (missing.length > 0) {
+      await tx.insert(creatorsTable).values(missing);
+    }
+    return tx.select().from(creatorsTable);
+  }
+  return tx.insert(creatorsTable).values(values).returning();
+}
+
+async function insertProductsForMode(
+  tx: SeedTx,
+  values: (typeof productsTable.$inferInsert)[],
+  mode: SeedMode,
+): Promise<(typeof productsTable.$inferSelect)[]> {
+  if (mode === "additive") {
+    const existing = await tx
+      .select({ name: productsTable.name })
+      .from(productsTable);
+    const have = new Set(existing.map((p) => p.name));
+    const missing = values.filter((v) => !have.has(v.name));
+    if (missing.length > 0) {
+      await tx.insert(productsTable).values(missing);
+    }
+    return tx.select().from(productsTable);
+  }
+  return tx.insert(productsTable).values(values).returning();
+}
+
 export async function runSeedInserts(
   tx: SeedTx,
   passwordHash: string,
+  mode: SeedMode = "full",
 ): Promise<SeedCounts> {
-  const users = await tx
-    .insert(usersTable)
-    .values([
+  const userValues: (typeof usersTable.$inferInsert)[] = [
       { name: "Sellink Admin", email: "admin@sellink.io", passwordHash, role: "admin", status: "active" },
       { name: "김민준", email: "linker@sellink.io", passwordHash, role: "linker", status: "active" },
       { name: "이서연", email: "linker2@sellink.io", passwordHash, role: "linker", status: "active" },
@@ -71,8 +127,8 @@ export async function runSeedInserts(
       { name: "PetDaily", email: "brand4@sellink.io", passwordHash, role: "brand", status: "pending" },
       { name: "DailyMode", email: "brand5@sellink.io", passwordHash, role: "brand", status: "active" },
       { name: "Decohaus", email: "brand6@sellink.io", passwordHash, role: "brand", status: "active" },
-    ])
-    .returning();
+  ];
+  const users = await insertUsersForMode(tx, userValues, mode);
 
   const byEmail = (email: string) => users.find((u) => u.email === email)!;
   const admin = byEmail("admin@sellink.io");
@@ -88,25 +144,17 @@ export async function runSeedInserts(
   const brand5 = byEmail("brand5@sellink.io");
   const brand6 = byEmail("brand6@sellink.io");
 
-  const creators = await tx
-    .insert(creatorsTable)
-    .values([
+  const creatorValues: (typeof creatorsTable.$inferInsert)[] = [
       { userId: creator1.id, channelName: "김아린 ARINKIM", platform: "youtube", profileUrl: "https://www.youtube.com/@_ARINKIM", avatarUrl: "/shop/creators/arinkim.jpg", followers: 70800, category: "뷰티", linkerId: linker1.id, totalCampaigns: 8, totalRevenue: "1200000" },
       { userId: creator2.id, channelName: "연두네 greeny", platform: "youtube", profileUrl: "https://www.youtube.com/@greeny0314", avatarUrl: "/shop/creators/greeny.jpg", followers: 63700, category: "육아", linkerId: linker1.id, totalCampaigns: 6, totalRevenue: "900000" },
       { userId: creator3.id, channelName: "다솔맘 홈트레이닝", platform: "youtube", profileUrl: "https://www.youtube.com/@dasolmomhomefit", avatarUrl: "/shop/creators/dasolmom.jpg", followers: 66800, category: "운동/헬스", linkerId: linker1.id, totalCampaigns: 9, totalRevenue: "1500000" },
       { userId: creator4.id, channelName: "토르로그 Thorlog", platform: "youtube", profileUrl: "https://www.youtube.com/@Thorlog", avatarUrl: "/shop/creators/thorlog.jpg", followers: 26300, category: "반려동물", linkerId: linker2.id, totalCampaigns: 4, totalRevenue: "600000" },
       { userId: creator1.id, channelName: "패션마케터 가영", platform: "youtube", profileUrl: "https://www.youtube.com/@gy_leveje", avatarUrl: "/shop/creators/gayoung.jpg", followers: 28600, category: "패션", linkerId: linker2.id, totalCampaigns: 5, totalRevenue: "750000" },
       { userId: creator2.id, channelName: "샐럽요리 selfloveyori", platform: "youtube", profileUrl: "https://www.youtube.com/@selfloveyori", avatarUrl: "/shop/creators/selflove.jpg", followers: 9800, category: "식품/건강", linkerId: linker1.id, totalCampaigns: 3, totalRevenue: "400000" },
-    ])
-    .returning();
+  ];
+  const creators = await insertCreatorsForMode(tx, creatorValues, mode);
 
-  const [, , c3, c4, c5, c6] = creators;
-  const c1 = creators[0]!;
-  const c2 = creators[1]!;
-
-  const products = await tx
-    .insert(productsTable)
-    .values([
+  const productValues: (typeof productsTable.$inferInsert)[] = [
       { brandId: brand1.id, name: "글로우핏 콜라겐 젤리", imageUrl: "/shop/products/collagen-jelly.png", category: "식품/건강", price: "28000", commissionRate: "15", description: "피부 탄력과 보습을 위한 저분자 콜라겐 1,000mg을 담은 스틱형 젤리입니다. 비타민C를 함께 배합해 흡수를 도왔으며, 새콤달콤한 자몽맛으로 물 없이 간편하게 섭취할 수 있습니다. 하루 한 포로 데일리 이너뷰티를 챙겨보세요.", targetCustomer: "피부 탄력 관리에 관심 있는 20-50대", sellingPoints: ["저분자 콜라겐 1,000mg", "비타민C 함유", "휴대 간편한 스틱형", "새콤달콤 자몽맛"], caution: "1일 권장 섭취량을 지켜 드세요. 임산부 또는 특정 질환이 있는 경우 전문가와 상담 후 섭취하시기 바랍니다.", stockStatus: "in_stock", status: "active" },
       { brandId: brand2.id, name: "맘케어 유아 영양제 세트", imageUrl: "/shop/products/kids-vitamins.png", category: "육아", price: "45000", commissionRate: "12", description: "성장기 아이에게 필요한 핵심 영양소를 한 번에 챙기는 종합 세트입니다. 두뇌 발달을 돕는 DHA, 면역에 도움을 주는 아연, 뼈 건강을 위한 비타민D를 균형 있게 담았습니다. 아이들이 좋아하는 맛으로 거부감 없이 섭취할 수 있습니다.", targetCustomer: "1-5세 유아를 둔 부모", sellingPoints: ["DHA·아연·비타민D", "성장기 맞춤 배합", "아이가 좋아하는 맛", "3종 종합 세트"], caution: "권장 섭취량을 초과하지 마세요. 알레르기 체질이거나 약을 복용 중인 경우 섭취 전 전문가와 상담하세요.", stockStatus: "in_stock", status: "pending" },
       { brandId: brand3.id, name: "홈핏 접이식 요가매트", imageUrl: "/shop/products/yoga-mat.png", category: "운동/헬스", price: "39000", commissionRate: "18", description: "휴대성과 쿠셔닝을 모두 갖춘 프리미엄 접이식 요가매트입니다. 친환경 TPE 소재에 6mm 두께로 무릎과 관절을 편안하게 보호하며, 양면 미끄럼 방지 처리로 안정적인 자세를 잡아줍니다. 접어서 가방에 넣어 어디서든 홈트와 요가를 즐기세요.", targetCustomer: "홈트와 요가를 즐기는 20-50대", sellingPoints: ["친환경 TPE 소재", "6mm 쿠셔닝", "양면 미끄럼 방지", "접이식 휴대 설계"], caution: "최초 개봉 시 특유의 냄새가 날 수 있으며 통풍이 잘 되는 곳에 두면 사라집니다. 날카로운 물체에 닿지 않도록 주의하세요.", stockStatus: "in_stock", status: "active" },
@@ -124,10 +172,22 @@ export async function runSeedInserts(
       { brandId: brand6.id, name: "데코하우스 코튼 니트 쿠션 커버", imageUrl: "/shop/products/knit-cushion.png", category: "인테리어", price: "22000", commissionRate: "14", description: "도톰한 짜임이 포근한 코튼 니트 쿠션 커버입니다. 부드러운 감촉의 면 혼방 소재로 사계절 사용이 가능하며, 차분한 베이지 톤이 소파와 침대를 한층 아늑하게 만들어줍니다. 지퍼형으로 커버만 분리해 세탁할 수 있습니다.", targetCustomer: "포근한 홈 무드를 원하는 분", sellingPoints: ["도톰한 니트 짜임", "면 혼방 소재", "지퍼형 분리 세탁", "차분한 베이지 톤"], caution: "쿠션 솜은 포함되지 않은 커버 단품입니다. 단독 찬물 세탁을 권장합니다.", stockStatus: "low_stock", status: "active" },
       { brandId: brand6.id, name: "데코하우스 우드 리드 디퓨저", imageUrl: "/shop/products/reed-diffuser.png", category: "인테리어", price: "26000", commissionRate: "15", description: "은은한 향이 오래 지속되는 우드 리드 디퓨저입니다. 라탄 스틱이 향을 천천히 발산해 과하지 않게 공간을 채우며, 깔끔한 글라스 보틀 디자인으로 어디에 두어도 인테리어 소품이 됩니다. 현관, 욕실, 거실에 두기 좋습니다.", targetCustomer: "은은한 룸 프래그런스를 찾는 분", sellingPoints: ["오래 지속되는 향", "라탄 스틱 포함", "깔끔한 글라스 보틀", "공간별 활용"], caution: "직사광선을 피해 보관하세요. 내용물이 피부나 눈에 닿지 않도록 주의하고, 도장면 위에 직접 올려두지 마세요.", stockStatus: "in_stock", status: "active" },
       { brandId: brand6.id, name: "데코하우스 미니멀 우드 벽시계", imageUrl: "/shop/products/wall-clock.png", category: "인테리어", price: "34000", commissionRate: "16", description: "깔끔한 원목 프레임의 미니멀 벽시계입니다. 군더더기 없는 화이트 문자판과 무소음 무브먼트로 조용한 공간에서도 부담이 없으며, 어떤 벽에 걸어도 잘 어울리는 시야가 넓은 디자인입니다. 거실, 침실, 주방 어디에나 무난하게 매치됩니다.", targetCustomer: "심플한 인테리어를 선호하는 분", sellingPoints: ["원목 프레임", "무소음 무브먼트", "넓은 시야 디자인", "공간 범용성"], caution: "건전지(AA 1개)는 포함되어 있지 않습니다. 습기가 많은 곳에는 설치를 피해주세요.", stockStatus: "in_stock", status: "active" },
-    ])
-    .returning();
+  ];
+  const products = await insertProductsForMode(tx, productValues, mode);
+
+  if (mode === "additive") {
+    return {
+      users: users.length,
+      creators: creators.length,
+      products: products.length,
+      deals: 0,
+    };
+  }
 
   const [colla, , yoga, band, tea, wrap] = products;
+  const [, , c3, c4, c5, c6] = creators;
+  const c1 = creators[0]!;
+  const c2 = creators[1]!;
 
   await tx.insert(dealsTable).values([
     { productId: yoga!.id, brandId: brand3.id, linkerId: linker1.id, creatorId: c3!.id, status: "in_progress", trackingLink: "https://sell.ink/D4E5F6", discountCode: "HOME15", clicks: 2150, salesCount: 95, revenue: "3705000", linkerCommission: "333450", creatorCommission: "333450", proposalMessage: "요가·홈트 콘텐츠와 완벽한 조합입니다." },
@@ -218,6 +278,7 @@ export type SeedResyncAction =
   | "seeded"
   | "in-sync"
   | "resynced"
+  | "additive-synced"
   | "skipped-has-orders";
 
 export interface SeedResyncResult {
@@ -266,7 +327,18 @@ export async function seedOrResync(
       .select({ count: sql<number>`count(*)::int` })
       .from(ordersTable);
     if ((orders?.count ?? 0) > 0) {
-      return { action: "skipped-has-orders" };
+      // Real orders exist: never destroy live data. Additively insert any NEW
+      // seed rows (brands/creators/products) that are missing by unique key,
+      // leaving every existing row — and all order data — untouched.
+      const [before] = await tx
+        .select({ count: sql<number>`count(*)::int` })
+        .from(productsTable);
+      const counts = await runSeedInserts(tx, passwordHash, "additive");
+      const added = counts.products - (before?.count ?? 0);
+      return {
+        action: added > 0 ? "additive-synced" : "skipped-has-orders",
+        counts,
+      };
     }
 
     // FK-safe explicit deletes (children first). Never CASCADE — if any row in
