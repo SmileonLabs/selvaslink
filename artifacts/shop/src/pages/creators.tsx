@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Users } from "lucide-react";
+import { Users, ExternalLink } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,9 +14,13 @@ const PLATFORMS = ["전체", "instagram", "youtube", "tiktok", "blog", "other"];
 
 function CreatorCard({ creator }: { creator: Creator }) {
   return (
-    <Link href={`/creators/${creator.id}`} data-testid={`creator-card-${creator.id}`}>
-      <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">
-        <CardContent className="p-5">
+    <Card className="hover:shadow-md transition-shadow h-full flex flex-col">
+      <CardContent className="p-5 flex flex-col flex-1">
+        <Link
+          href={`/creators/${creator.id}`}
+          className="block cursor-pointer"
+          data-testid={`creator-card-${creator.id}`}
+        >
           <div className="flex items-start gap-4 mb-3">
             <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
               <Users className="h-7 w-7 text-primary" />
@@ -40,9 +44,21 @@ function CreatorCard({ creator }: { creator: Creator }) {
               <p className="text-xs text-muted-foreground">진행 딜</p>
             </div>
           </div>
-        </CardContent>
-      </Card>
-    </Link>
+        </Link>
+        {creator.profileUrl && (
+          <a
+            href={creator.profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-primary hover:text-primary-foreground hover:border-primary"
+            data-testid={`creator-external-${creator.id}`}
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            {formatPlatform(creator.platform)} 채널 방문
+          </a>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

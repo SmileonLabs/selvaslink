@@ -1,5 +1,5 @@
 import { Link, useParams } from "wouter";
-import { ArrowLeft, Users, Package, TrendingUp } from "lucide-react";
+import { ArrowLeft, Users, Package, TrendingUp, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,6 +67,18 @@ export default function CreatorDetailPage() {
                   <Badge variant="secondary">{formatPlatform(creator.platform)}</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground mb-3">{creator.category}</p>
+                {creator.profileUrl && (
+                  <a
+                    href={creator.profileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 mb-4 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                    data-testid="button-creator-profile"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    {formatPlatform(creator.platform)} 채널 방문
+                  </a>
+                )}
                 <div className="grid grid-cols-3 gap-3">
                   <div className="text-center bg-muted/50 rounded-lg py-3">
                     <p className="text-lg font-bold text-primary" data-testid="creator-followers">{formatFollowers(creator.followers)}</p>

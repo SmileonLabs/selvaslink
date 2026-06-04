@@ -24,3 +24,6 @@ description: Why empty production DB persists across republishes, and the app-st
 **Why:** Cannot write to prod DB from agent tooling (executeSql production is read-only); startup seed is the only agent-controllable path to populate an already-created empty prod DB.
 
 **Note:** This MVP intentionally seeds demo login accounts (admin@sellink.io / password123 etc.) into prod — that IS the intended demo dataset, same as the "copy dev data" feature would produce. Not an accidental credential leak.
+
+**Stale seed content on prod (gotcha):** `seedIfEmpty` is empty-guarded, so *editing* seed values (e.g. changing the demo creators to real people + adding a column value) does NOT refresh existing prod rows. After publish, an added column gets the DDL but existing rows keep old values / NULL. To push changed demo-seed content to prod you must update prod data explicitly (targeted UPDATE by old key, or remove+recreate prod DB). Don't expect a republish alone to reflect seed-data edits.
+**Why:** prod already has rows → empty guard short-circuits → only schema migration applies, not data.

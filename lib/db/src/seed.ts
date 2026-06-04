@@ -57,12 +57,12 @@ export async function runSeedInserts(
   const creators = await tx
     .insert(creatorsTable)
     .values([
-      { userId: creator1.id, channelName: "@글로우유니", platform: "instagram", followers: 85000, category: "뷰티", linkerId: linker1.id, totalCampaigns: 24, totalRevenue: "4800000" },
-      { userId: creator2.id, channelName: "@맘스노트", platform: "youtube", followers: 120000, category: "육아", linkerId: linker1.id, totalCampaigns: 18, totalRevenue: "3600000" },
-      { userId: creator3.id, channelName: "@핏라이프짐", platform: "youtube", followers: 200000, category: "운동/헬스", linkerId: linker1.id, totalCampaigns: 31, totalRevenue: "7500000" },
-      { userId: creator4.id, channelName: "@펫러버99", platform: "tiktok", followers: 310000, category: "반려동물", linkerId: linker2.id, totalCampaigns: 12, totalRevenue: "2400000" },
-      { userId: creator1.id, channelName: "@데일리룩북", platform: "instagram", followers: 67000, category: "패션", linkerId: linker2.id, totalCampaigns: 9, totalRevenue: "1800000" },
-      { userId: creator2.id, channelName: "@그린이터", platform: "instagram", followers: 95000, category: "식품/건강", linkerId: linker1.id, totalCampaigns: 15, totalRevenue: "2800000" },
+      { userId: creator1.id, channelName: "이사배 RISABAE", platform: "instagram", profileUrl: "https://www.instagram.com/risabae_art/", followers: 1500000, category: "뷰티", linkerId: linker1.id, totalCampaigns: 24, totalRevenue: "4800000" },
+      { userId: creator2.id, channelName: "헤이지니 Hey Jini", platform: "youtube", profileUrl: "https://www.youtube.com/@HeyJini", followers: 2200000, category: "육아", linkerId: linker1.id, totalCampaigns: 18, totalRevenue: "3600000" },
+      { userId: creator3.id, channelName: "피지컬갤러리", platform: "youtube", profileUrl: "https://www.youtube.com/@physicalgallery_official", followers: 2900000, category: "운동/헬스", linkerId: linker1.id, totalCampaigns: 31, totalRevenue: "7500000" },
+      { userId: creator4.id, channelName: "크림히어로즈 Cream Heroes", platform: "youtube", profileUrl: "https://www.youtube.com/c/creamheroes", followers: 4000000, category: "반려동물", linkerId: linker2.id, totalCampaigns: 12, totalRevenue: "2400000" },
+      { userId: creator1.id, channelName: "깡스타일리스트", platform: "youtube", profileUrl: "https://www.youtube.com/channel/UC8a6z7i9qypp9PqJ_0HhBrw", followers: 800000, category: "패션", linkerId: linker2.id, totalCampaigns: 9, totalRevenue: "1800000" },
+      { userId: creator2.id, channelName: "쯔양 tzuyang", platform: "youtube", profileUrl: "https://www.youtube.com/@tzuyang6145", followers: 11000000, category: "식품/건강", linkerId: linker1.id, totalCampaigns: 15, totalRevenue: "2800000" },
     ])
     .returning();
 

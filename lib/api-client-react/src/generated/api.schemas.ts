@@ -175,6 +175,8 @@ export interface Creator {
   name: string;
   channelName: string;
   platform: CreatorPlatform;
+  /** @nullable */
+  profileUrl?: string | null;
   followers: number;
   category: string;
   /** @nullable */
