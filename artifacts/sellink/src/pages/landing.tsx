@@ -5,6 +5,7 @@ import { useLocation } from "wouter";
 import {
   ArrowRight, Link2, Star, ShoppingBag, ShieldCheck,
   TrendingUp, Handshake, Wallet, BarChart2, CheckCircle,
+  Store, Tag, Sparkles,
 } from "lucide-react";
 
 const features = [
@@ -42,6 +43,19 @@ const stats = [
   { value: "92%", label: "캠페인 완료율" },
 ];
 
+const shopPreview = [
+  { img: "/shop/products/collagen-jelly.png", name: "글로우핏 콜라겐 젤리", price: "₩28,000" },
+  { img: "/shop/products/yoga-mat.png", name: "홈핏 접이식 요가매트", price: "₩39,000" },
+  { img: "/shop/products/baby-wrap.png", name: "맘케어 순면 포대기", price: "₩35,000" },
+  { img: "/shop/products/smart-jumprope.png", name: "홈핏 스마트 줄넘기", price: "₩48,000" },
+];
+
+const shopBenefits = [
+  { icon: Tag, title: "특별 혜택가", desc: "공동구매 전용 할인가로 더 합리적으로 구매하세요." },
+  { icon: Sparkles, title: "크리에이터 큐레이션", desc: "검증된 크리에이터가 직접 선별한 상품만 만나보세요." },
+  { icon: ShieldCheck, title: "안심 거래", desc: "Sellink가 검증한 브랜드 파트너 상품으로 신뢰할 수 있어요." },
+];
+
 export default function LandingPage() {
   const { isAuthenticated, currentUser } = useAuth();
   const [, setLocation] = useLocation();
@@ -66,12 +80,21 @@ export default function LandingPage() {
             </div>
             <span className="text-base font-bold text-foreground tracking-tight">Sellink</span>
           </div>
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-1.5 text-sm font-medium px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity"
-          >
-            시작하기 <ArrowRight size={14} />
-          </Link>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <a
+              href="/shop/"
+              data-testid="nav-link-shop"
+              className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium px-4 py-2 text-foreground rounded-lg hover:bg-muted transition-colors"
+            >
+              <Store size={14} /> 공동구매 샵
+            </a>
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 text-sm font-medium px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity"
+            >
+              시작하기 <ArrowRight size={14} />
+            </Link>
+          </div>
         </div>
       </nav>
 
@@ -197,6 +220,73 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Sellink Shop */}
+      <section id="shop" className="bg-muted/50 border-y border-border py-16">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="bg-card border border-card-border rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-2">
+            {/* Copy */}
+            <div className="p-8 sm:p-10 flex flex-col justify-center gap-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-full text-xs font-semibold w-fit">
+                <ShoppingBag size={13} /> Sellink Shop
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground leading-tight">
+                크리에이터가 직접 선별한<br className="hidden sm:block" /> 특별한 공동구매
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                믿을 수 있는 크리에이터가 추천하는 상품을 특별 혜택가로 만나보세요. 지금 진행 중인 공동구매에 바로 참여할 수 있습니다.
+              </p>
+              <ul className="flex flex-col gap-3">
+                {shopBenefits.map((b) => {
+                  const Icon = b.icon;
+                  return (
+                    <li key={b.title} className="flex gap-3">
+                      <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                        <Icon size={17} />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-sm text-foreground">{b.title}</h3>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{b.desc}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              <a
+                href="/shop/"
+                data-testid="link-shop"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity w-fit"
+              >
+                공동구매 샵 둘러보기 <ArrowRight size={15} />
+              </a>
+            </div>
+            {/* Product preview */}
+            <div className="bg-muted/40 border-t lg:border-t-0 lg:border-l border-border p-8 flex items-center justify-center">
+              <div className="grid grid-cols-2 gap-3 w-full max-w-sm">
+                {shopPreview.map((p) => (
+                  <a
+                    key={p.name}
+                    href="/shop/"
+                    data-testid={`shop-preview-${p.name}`}
+                    className="bg-card border border-card-border rounded-xl overflow-hidden hover:shadow-md transition-shadow"
+                  >
+                    <img
+                      src={p.img}
+                      alt={p.name}
+                      loading="lazy"
+                      className="w-full aspect-square object-cover"
+                    />
+                    <div className="p-2.5">
+                      <p className="text-xs font-medium text-foreground truncate">{p.name}</p>
+                      <p className="text-sm font-bold text-primary mt-0.5">{p.price}</p>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="bg-primary py-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
@@ -230,7 +320,16 @@ export default function LandingPage() {
             <span className="font-semibold text-foreground">Sellink</span>
             <span>— 커머스 딜 플랫폼</span>
           </div>
-          <span>© 2026 Sellink. All rights reserved.</span>
+          <div className="flex items-center gap-4">
+            <a
+              href="/shop/"
+              data-testid="footer-link-shop"
+              className="hover:text-foreground transition-colors"
+            >
+              공동구매 샵
+            </a>
+            <span>© 2026 Sellink. All rights reserved.</span>
+          </div>
         </div>
       </footer>
     </div>
