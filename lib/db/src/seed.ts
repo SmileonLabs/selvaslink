@@ -7,11 +7,31 @@ import {
   dealsTable,
   settlementsTable,
   activitiesTable,
+  ordersTable,
 } from "./schema";
 
 type SeedTx = Parameters<Parameters<(typeof db)["transaction"]>[0]>[0];
 
 const SEED_LOCK_KEY = 918273645;
+
+const SEED_PRODUCT_NAMES = [
+  "글로우핏 콜라겐 젤리",
+  "맘케어 유아 영양제 세트",
+  "홈핏 접이식 요가매트",
+  "홈핏 저항 밴드 세트",
+  "글로우핏 다이어트 티",
+  "맘케어 순면 포대기",
+  "홈핏 스마트 줄넘기",
+];
+
+const SEED_CREATOR_NAMES = [
+  "김아린 ARINKIM",
+  "연두네 greeny",
+  "다솔맘 홈트레이닝",
+  "토르로그 Thorlog",
+  "패션마케터 가영",
+  "샐럽요리 selfloveyori",
+];
 
 export interface SeedCounts {
   users: number;
@@ -140,5 +160,101 @@ export async function seedIfEmpty(
     }
     const counts = await runSeedInserts(tx, passwordHash);
     return { seeded: true, counts };
+  });
+}
+
+function sameNameSet(actual: string[], expected: string[]): boolean {
+  if (actual.length !== expected.length) {
+    return false;
+  }
+  const set = new Set(actual);
+  return expected.every((name) => set.has(name));
+}
+
+async function isInSyncWithSeed(tx: SeedTx): Promise<boolean> {
+  const products = await tx
+    .select({ name: productsTable.name })
+    .from(productsTable);
+  const creators = await tx
+    .select({ name: creatorsTable.channelName })
+    .from(creatorsTable);
+  return (
+    sameNameSet(
+      products.map((p) => p.name),
+      SEED_PRODUCT_NAMES,
+    ) &&
+    sameNameSet(
+      creators.map((c) => c.name),
+      SEED_CREATOR_NAMES,
+    )
+  );
+}
+
+export type SeedResyncAction =
+  | "seeded"
+  | "in-sync"
+  | "resynced"
+  | "skipped-has-orders";
+
+export interface SeedResyncResult {
+  action: SeedResyncAction;
+  counts?: SeedCounts;
+}
+
+/**
+ * Keeps the demo dataset aligned with the current seed definition.
+ *
+ * - Empty DB: seeds fresh (same as seedIfEmpty).
+ * - Non-empty demo DB (no real shop orders) whose product/creator set differs
+ *   from the seed: rebuilds the seed tables so the deployment matches the seed.
+ * - Once real shop orders exist, it never touches data again — protecting live data.
+ *
+ * Runs inside a single transaction guarded by an advisory lock, so it is safe
+ * across multiple autoscale instances and rolls back fully on error.
+ */
+export async function seedOrResync(
+  passwordHash: string,
+): Promise<SeedResyncResult> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(${SEED_LOCK_KEY})`);
+
+    const existing = await tx
+      .select({ id: productsTable.id })
+      .from(productsTable)
+      .limit(1);
+    if (existing.length === 0) {
+      const counts = await runSeedInserts(tx, passwordHash);
+      return { action: "seeded", counts };
+    }
+
+    // Steady state: already matches the seed. Bail out before taking any
+    // table locks so normal boots never interfere with live order traffic.
+    if (await isInSyncWithSeed(tx)) {
+      return { action: "in-sync" };
+    }
+
+    // Drift detected and a rebuild may be needed. Lock the order tables in
+    // ACCESS EXCLUSIVE so no order can be inserted between the count check and
+    // the rebuild (safe across autoscale instances), then re-confirm there are
+    // no real orders before mutating anything.
+    await tx.execute(sql`LOCK TABLE orders, order_items IN ACCESS EXCLUSIVE MODE`);
+    const [orders] = await tx
+      .select({ count: sql<number>`count(*)::int` })
+      .from(ordersTable);
+    if ((orders?.count ?? 0) > 0) {
+      return { action: "skipped-has-orders" };
+    }
+
+    // FK-safe explicit deletes (children first). Never CASCADE — if any row in
+    // orders/order_items referenced a product the delete would error and the
+    // whole transaction would roll back, so real order data can never be lost.
+    await tx.delete(activitiesTable);
+    await tx.delete(settlementsTable);
+    await tx.delete(dealsTable);
+    await tx.delete(productsTable);
+    await tx.delete(creatorsTable);
+    await tx.delete(usersTable);
+    const counts = await runSeedInserts(tx, passwordHash);
+    return { action: "resynced", counts };
   });
 }

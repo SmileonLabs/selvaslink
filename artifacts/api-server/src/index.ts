@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { seedIfEmpty } from "@workspace/db";
+import { seedOrResync } from "@workspace/db";
 import app from "./app";
 import { logger } from "./lib/logger";
 
@@ -17,25 +17,29 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-app.listen(port, (err) => {
-  if (err) {
-    logger.error({ err }, "Error listening on port");
-    process.exit(1);
-  }
-
-  logger.info({ port }, "Server listening");
-
-  void (async () => {
-    try {
-      const passwordHash = await bcrypt.hash("password123", 10);
-      const result = await seedIfEmpty(passwordHash);
-      if (result.seeded) {
-        logger.info({ counts: result.counts }, "Seeded empty database");
-      } else {
-        logger.info("Database already has data, skipping seed");
-      }
-    } catch (err) {
-      logger.error({ err }, "seedIfEmpty failed (non-fatal)");
+function startListening(): void {
+  app.listen(port, (err) => {
+    if (err) {
+      logger.error({ err }, "Error listening on port");
+      process.exit(1);
     }
-  })();
-});
+    logger.info({ port }, "Server listening");
+  });
+}
+
+void (async () => {
+  // Reconcile the demo dataset BEFORE accepting traffic so no request can hit
+  // a partially-rebuilt database. Non-fatal: a seed failure must not prevent
+  // the server from starting.
+  try {
+    const passwordHash = await bcrypt.hash("password123", 10);
+    const result = await seedOrResync(passwordHash);
+    logger.info(
+      { action: result.action, counts: result.counts },
+      "Seed reconciliation complete",
+    );
+  } catch (err) {
+    logger.error({ err }, "seedOrResync failed (non-fatal)");
+  }
+  startListening();
+})();
