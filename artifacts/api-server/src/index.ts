@@ -1,3 +1,5 @@
+import bcrypt from "bcryptjs";
+import { seedIfEmpty } from "@workspace/db";
 import app from "./app";
 import { logger } from "./lib/logger";
 
@@ -22,4 +24,18 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, "Server listening");
+
+  void (async () => {
+    try {
+      const passwordHash = await bcrypt.hash("password123", 10);
+      const result = await seedIfEmpty(passwordHash);
+      if (result.seeded) {
+        logger.info({ counts: result.counts }, "Seeded empty database");
+      } else {
+        logger.info("Database already has data, skipping seed");
+      }
+    } catch (err) {
+      logger.error({ err }, "seedIfEmpty failed (non-fatal)");
+    }
+  })();
 });

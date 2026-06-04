@@ -4,3 +4,4 @@
 - [Vite Fast Refresh + context files](vite-fast-refresh-context.md) — never export a provider component AND a hook/context from one file; split into a no-JSX `*-context.ts` + component-only `.tsx`, else HMR "useX must be used within Provider" crashes.
 - [Artifact static/seed images](artifact-static-seed-images.md) — host seed images in an artifact's `public/` and store DB urls as root-relative `/<basePath>/...`; serves in dev+prod via proxy, no object storage needed.
 - [localStorage hook multi-instance sync](localstorage-hook-multi-instance.md) — per-instance localStorage hooks (cart) go stale across components; need a same-tab custom event listener + read-latest-on-mutate, native `storage` is cross-tab only.
+- [Production DB seeding](prod-db-seeding.md) — empty prod DB persists across republishes (copy only runs at prod DB creation); fix = app-startup seed-if-empty (txn + advisory lock, data-only, non-fatal).
