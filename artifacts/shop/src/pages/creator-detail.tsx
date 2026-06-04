@@ -58,8 +58,17 @@ export default function CreatorDetailPage() {
         <Card className="mb-8" data-testid="creator-profile">
           <CardContent className="p-6">
             <div className="flex items-start gap-5">
-              <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                <Users className="h-10 w-10 text-primary" />
+              <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center shrink-0 overflow-hidden">
+                {creator.avatarUrl ? (
+                  <img
+                    src={creator.avatarUrl}
+                    alt={creator.channelName}
+                    className="w-full h-full object-cover"
+                    data-testid="creator-avatar"
+                  />
+                ) : (
+                  <Users className="h-10 w-10 text-primary" />
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-start gap-2 mb-1">

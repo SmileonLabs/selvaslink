@@ -9,6 +9,7 @@ export const creatorsTable = pgTable("creators", {
   channelName: text("channel_name").notNull(),
   platform: text("platform", { enum: ["instagram", "youtube", "tiktok", "blog", "other"] }).notNull(),
   profileUrl: text("profile_url"),
+  avatarUrl: text("avatar_url"),
   followers: integer("followers").notNull().default(0),
   category: text("category").notNull(),
   linkerId: uuid("linker_id").references(() => usersTable.id),

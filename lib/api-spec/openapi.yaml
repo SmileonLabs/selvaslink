@@ -925,6 +925,8 @@ components:
           enum: [instagram, youtube, tiktok, blog, other]
         profileUrl:
           type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
         followers:
           type: integer
         category:

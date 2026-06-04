@@ -22,8 +22,18 @@ function CreatorCard({ creator }: { creator: Creator }) {
           data-testid={`creator-card-${creator.id}`}
         >
           <div className="flex items-start gap-4 mb-3">
-            <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-              <Users className="h-7 w-7 text-primary" />
+            <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center shrink-0 overflow-hidden">
+              {creator.avatarUrl ? (
+                <img
+                  src={creator.avatarUrl}
+                  alt={creator.channelName}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                  data-testid={`creator-avatar-${creator.id}`}
+                />
+              ) : (
+                <Users className="h-7 w-7 text-primary" />
+              )}
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-bold truncate" data-testid={`creator-name-${creator.id}`}>{creator.channelName}</p>

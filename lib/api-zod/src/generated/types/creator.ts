@@ -16,6 +16,8 @@ export interface Creator {
   platform: CreatorPlatform;
   /** @nullable */
   profileUrl?: string | null;
+  /** @nullable */
+  avatarUrl?: string | null;
   followers: number;
   category: string;
   /** @nullable */
