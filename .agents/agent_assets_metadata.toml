@@ -90,3 +90,33 @@ id = "dU41p0F028MkRMgQT-PDU"
 uri = "file://artifacts/shop/public/products/trench-coat.png"
 type = "image"
 title = "generated_image"
+
+[[generated]]
+id = "we4H57o-NUCynkiYyx0FW"
+uri = "file://artifacts/shop/public/products/rattan-lamp.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "l1hiepf71fr6pFMXRzBYY"
+uri = "file://artifacts/shop/public/products/ceramic-vase.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "8HjDjekgEr8YylkC6FG-F"
+uri = "file://artifacts/shop/public/products/knit-cushion.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "iuqzq44rQ_cykChiZk7MQ"
+uri = "file://artifacts/shop/public/products/reed-diffuser.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "WViQcOyuoSKxsxWd3L3H_"
+uri = "file://artifacts/shop/public/products/wall-clock.png"
+type = "image"
+title = "generated_image"

@@ -27,6 +27,11 @@ const SEED_PRODUCT_NAMES = [
   "데일리모드 와이드핏 데님 팬츠",
   "데일리모드 오버사이즈 린넨 셔츠",
   "데일리모드 클래식 트렌치 코트",
+  "데코하우스 라탄 우드 무드등",
+  "데코하우스 세라믹 플라워 베이스",
+  "데코하우스 코튼 니트 쿠션 커버",
+  "데코하우스 우드 리드 디퓨저",
+  "데코하우스 미니멀 우드 벽시계",
 ];
 
 const SEED_CREATOR_NAMES = [
@@ -65,6 +70,7 @@ export async function runSeedInserts(
       { name: "HomeFit", email: "brand3@sellink.io", passwordHash, role: "brand", status: "active" },
       { name: "PetDaily", email: "brand4@sellink.io", passwordHash, role: "brand", status: "pending" },
       { name: "DailyMode", email: "brand5@sellink.io", passwordHash, role: "brand", status: "active" },
+      { name: "Decohaus", email: "brand6@sellink.io", passwordHash, role: "brand", status: "active" },
     ])
     .returning();
 
@@ -80,6 +86,7 @@ export async function runSeedInserts(
   const brand2 = byEmail("brand2@sellink.io");
   const brand3 = byEmail("brand3@sellink.io");
   const brand5 = byEmail("brand5@sellink.io");
+  const brand6 = byEmail("brand6@sellink.io");
 
   const creators = await tx
     .insert(creatorsTable)
@@ -112,6 +119,11 @@ export async function runSeedInserts(
       { brandId: brand5.id, name: "데일리모드 와이드핏 데님 팬츠", imageUrl: "/shop/products/denim-pants.png", category: "의류", price: "54000", commissionRate: "15", description: "트렌디한 실루엣의 와이드핏 데님 팬츠입니다. 적당한 무게감의 데님 원단으로 자연스러운 주름과 핏을 살렸으며, 다리 라인을 편안하게 감싸 활동성이 뛰어납니다. 어떤 상의와도 잘 어울려 매일 손이 가는 기본 데님입니다.", targetCustomer: "와이드 데님을 즐기는 10-30대", sellingPoints: ["와이드핏 실루엣", "적당한 무게감", "뛰어난 활동성", "데일리 매치"], caution: "이염될 수 있으니 밝은 의류와 분리 세탁하세요. 뒤집어 세탁하면 색 빠짐을 줄일 수 있습니다.", stockStatus: "low_stock", status: "active" },
       { brandId: brand5.id, name: "데일리모드 오버사이즈 린넨 셔츠", imageUrl: "/shop/products/linen-shirt.png", category: "의류", price: "45000", commissionRate: "16", description: "통기성이 우수한 린넨 혼방 소재의 오버사이즈 셔츠입니다. 여름철에도 시원하게 착용할 수 있으며, 자연스러운 구김이 멋스러운 분위기를 더합니다. 단독으로도, 가볍게 걸치는 아우터로도 활용도가 높은 여름 필수 아이템입니다.", targetCustomer: "여름 데일리룩을 찾는 20-40대", sellingPoints: ["우수한 통기성", "린넨 혼방 소재", "오버사이즈 핏", "다양한 연출"], caution: "린넨 특성상 구김이 생길 수 있습니다. 고온 다림질 시 변색될 수 있으니 중온으로 다려주세요.", stockStatus: "in_stock", status: "active" },
       { brandId: brand5.id, name: "데일리모드 클래식 트렌치 코트", imageUrl: "/shop/products/trench-coat.png", category: "의류", price: "129000", commissionRate: "14", description: "시즌리스로 활용 가능한 클래식 트렌치 코트입니다. 탄탄한 코튼 개버딘 원단에 더블 브레스트 디자인과 허리 벨트로 세련된 실루엣을 완성합니다. 간절기 아우터로 제격이며, 캐주얼부터 포멀룩까지 폭넓게 매치할 수 있습니다.", targetCustomer: "클래식한 아우터를 찾는 20-50대", sellingPoints: ["코튼 개버딘 원단", "더블 브레스트", "허리 벨트 포함", "시즌리스 아이템"], caution: "오염 시 드라이클리닝을 권장합니다. 장기간 보관 시 통풍이 잘 되는 곳에 옷걸이에 걸어 보관하세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand6.id, name: "데코하우스 라탄 우드 무드등", imageUrl: "/shop/products/rattan-lamp.png", category: "인테리어", price: "38000", commissionRate: "16", description: "은은한 빛으로 공간 분위기를 살려주는 라탄 우드 무드등입니다. 천연 라탄과 원목을 결합해 따뜻한 질감을 더했으며, 부드러운 전구색 조명이 침실과 거실 어디에나 아늑한 무드를 연출합니다. USB 전원으로 간편하게 사용할 수 있습니다.", targetCustomer: "분위기 있는 조명을 찾는 1인 가구·신혼부부", sellingPoints: ["천연 라탄·원목 소재", "따뜻한 전구색 조명", "USB 전원 사용", "공간 무드 연출"], caution: "물기가 있는 곳에서 사용하지 마세요. 전구 교체 시 전원을 분리한 후 진행하세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand6.id, name: "데코하우스 세라믹 플라워 베이스", imageUrl: "/shop/products/ceramic-vase.png", category: "인테리어", price: "29000", commissionRate: "15", description: "매트한 질감이 고급스러운 세라믹 플라워 베이스입니다. 군더더기 없는 곡선 디자인으로 생화는 물론 드라이플라워와도 잘 어울리며, 단독으로 두어도 오브제 역할을 톡톡히 합니다. 어떤 인테리어에도 자연스럽게 녹아드는 베이직 컬러입니다.", targetCustomer: "홈 스타일링에 관심 있는 2030", sellingPoints: ["매트 세라믹 질감", "생화·드라이플라워 모두", "오브제 활용 가능", "베이직 컬러"], caution: "도자기 특성상 충격에 깨질 수 있으니 취급에 주의하세요. 급격한 온도 변화를 피해주세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand6.id, name: "데코하우스 코튼 니트 쿠션 커버", imageUrl: "/shop/products/knit-cushion.png", category: "인테리어", price: "22000", commissionRate: "14", description: "도톰한 짜임이 포근한 코튼 니트 쿠션 커버입니다. 부드러운 감촉의 면 혼방 소재로 사계절 사용이 가능하며, 차분한 베이지 톤이 소파와 침대를 한층 아늑하게 만들어줍니다. 지퍼형으로 커버만 분리해 세탁할 수 있습니다.", targetCustomer: "포근한 홈 무드를 원하는 분", sellingPoints: ["도톰한 니트 짜임", "면 혼방 소재", "지퍼형 분리 세탁", "차분한 베이지 톤"], caution: "쿠션 솜은 포함되지 않은 커버 단품입니다. 단독 찬물 세탁을 권장합니다.", stockStatus: "low_stock", status: "active" },
+      { brandId: brand6.id, name: "데코하우스 우드 리드 디퓨저", imageUrl: "/shop/products/reed-diffuser.png", category: "인테리어", price: "26000", commissionRate: "15", description: "은은한 향이 오래 지속되는 우드 리드 디퓨저입니다. 라탄 스틱이 향을 천천히 발산해 과하지 않게 공간을 채우며, 깔끔한 글라스 보틀 디자인으로 어디에 두어도 인테리어 소품이 됩니다. 현관, 욕실, 거실에 두기 좋습니다.", targetCustomer: "은은한 룸 프래그런스를 찾는 분", sellingPoints: ["오래 지속되는 향", "라탄 스틱 포함", "깔끔한 글라스 보틀", "공간별 활용"], caution: "직사광선을 피해 보관하세요. 내용물이 피부나 눈에 닿지 않도록 주의하고, 도장면 위에 직접 올려두지 마세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand6.id, name: "데코하우스 미니멀 우드 벽시계", imageUrl: "/shop/products/wall-clock.png", category: "인테리어", price: "34000", commissionRate: "16", description: "깔끔한 원목 프레임의 미니멀 벽시계입니다. 군더더기 없는 화이트 문자판과 무소음 무브먼트로 조용한 공간에서도 부담이 없으며, 어떤 벽에 걸어도 잘 어울리는 시야가 넓은 디자인입니다. 거실, 침실, 주방 어디에나 무난하게 매치됩니다.", targetCustomer: "심플한 인테리어를 선호하는 분", sellingPoints: ["원목 프레임", "무소음 무브먼트", "넓은 시야 디자인", "공간 범용성"], caution: "건전지(AA 1개)는 포함되어 있지 않습니다. 습기가 많은 곳에는 설치를 피해주세요.", stockStatus: "in_stock", status: "active" },
     ])
     .returning();
 
