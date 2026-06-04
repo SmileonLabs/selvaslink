@@ -57,12 +57,12 @@ export async function runSeedInserts(
   const creators = await tx
     .insert(creatorsTable)
     .values([
-      { userId: creator1.id, channelName: "이사배 RISABAE", platform: "instagram", profileUrl: "https://www.instagram.com/risabae_art/", avatarUrl: "/shop/creators/risabae.jpg", followers: 1500000, category: "뷰티", linkerId: linker1.id, totalCampaigns: 24, totalRevenue: "4800000" },
-      { userId: creator2.id, channelName: "헤이지니 Hey Jini", platform: "youtube", profileUrl: "https://www.youtube.com/@HeyJini", avatarUrl: "/shop/creators/heyjini.jpg", followers: 2200000, category: "육아", linkerId: linker1.id, totalCampaigns: 18, totalRevenue: "3600000" },
-      { userId: creator3.id, channelName: "피지컬갤러리", platform: "youtube", profileUrl: "https://www.youtube.com/@physicalgallery", avatarUrl: "/shop/creators/physicalgallery.jpg", followers: 2900000, category: "운동/헬스", linkerId: linker1.id, totalCampaigns: 31, totalRevenue: "7500000" },
-      { userId: creator4.id, channelName: "크림히어로즈 Cream Heroes", platform: "youtube", profileUrl: "https://www.youtube.com/@creamheroes", avatarUrl: "/shop/creators/creamheroes.jpg", followers: 4000000, category: "반려동물", linkerId: linker2.id, totalCampaigns: 12, totalRevenue: "2400000" },
-      { userId: creator1.id, channelName: "깡스타일리스트", platform: "youtube", profileUrl: "https://www.youtube.com/channel/UC8a6z7i9qypp9PqJ_0HhBrw", avatarUrl: "/shop/creators/kangstylist.jpg", followers: 800000, category: "패션", linkerId: linker2.id, totalCampaigns: 9, totalRevenue: "1800000" },
-      { userId: creator2.id, channelName: "쯔양 tzuyang", platform: "youtube", profileUrl: "https://www.youtube.com/@tzuyang6145", avatarUrl: "/shop/creators/tzuyang.jpg", followers: 11000000, category: "식품/건강", linkerId: linker1.id, totalCampaigns: 15, totalRevenue: "2800000" },
+      { userId: creator1.id, channelName: "김아린 ARINKIM", platform: "youtube", profileUrl: "https://www.youtube.com/@_ARINKIM", avatarUrl: "/shop/creators/arinkim.jpg", followers: 70800, category: "뷰티", linkerId: linker1.id, totalCampaigns: 8, totalRevenue: "1200000" },
+      { userId: creator2.id, channelName: "연두네 greeny", platform: "youtube", profileUrl: "https://www.youtube.com/@greeny0314", avatarUrl: "/shop/creators/greeny.jpg", followers: 63700, category: "육아", linkerId: linker1.id, totalCampaigns: 6, totalRevenue: "900000" },
+      { userId: creator3.id, channelName: "다솔맘 홈트레이닝", platform: "youtube", profileUrl: "https://www.youtube.com/@dasolmomhomefit", avatarUrl: "/shop/creators/dasolmom.jpg", followers: 66800, category: "운동/헬스", linkerId: linker1.id, totalCampaigns: 9, totalRevenue: "1500000" },
+      { userId: creator4.id, channelName: "토르로그 Thorlog", platform: "youtube", profileUrl: "https://www.youtube.com/@Thorlog", avatarUrl: "/shop/creators/thorlog.jpg", followers: 26300, category: "반려동물", linkerId: linker2.id, totalCampaigns: 4, totalRevenue: "600000" },
+      { userId: creator1.id, channelName: "패션마케터 가영", platform: "youtube", profileUrl: "https://www.youtube.com/@gy_leveje", avatarUrl: "/shop/creators/gayoung.jpg", followers: 28600, category: "패션", linkerId: linker2.id, totalCampaigns: 5, totalRevenue: "750000" },
+      { userId: creator2.id, channelName: "샐럽요리 selfloveyori", platform: "youtube", profileUrl: "https://www.youtube.com/@selfloveyori", avatarUrl: "/shop/creators/selflove.jpg", followers: 9800, category: "식품/건강", linkerId: linker1.id, totalCampaigns: 3, totalRevenue: "400000" },
     ])
     .returning();
 
