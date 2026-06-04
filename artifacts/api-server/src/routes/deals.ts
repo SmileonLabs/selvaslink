@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, usersTable, productsTable, dealsTable, creatorsTable, activitiesTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import { requireAuth } from "../middleware/auth";
 
 const router = Router();
@@ -134,6 +134,22 @@ router.post("/deals", requireAuth, async (req, res) => {
 
   const result = await getDealById(deal.id);
   res.status(201).json(result);
+});
+
+router.get("/deals/:id/go", async (req, res) => {
+  const id = String(req.params["id"]);
+  const [deal] = await db
+    .select({ productId: dealsTable.productId })
+    .from(dealsTable)
+    .where(eq(dealsTable.id, id));
+  if (!deal) { res.status(404).json({ message: "딜을 찾을 수 없습니다." }); return; }
+
+  await db
+    .update(dealsTable)
+    .set({ clicks: sql`${dealsTable.clicks} + 1` })
+    .where(eq(dealsTable.id, id));
+
+  res.redirect(302, `/shop/products/${deal.productId}`);
 });
 
 router.get("/deals/:id", async (req, res) => {

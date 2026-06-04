@@ -190,9 +190,9 @@ export default function ProductDetailPage() {
                       </div>
                     )}
                     {deal.trackingLink && (
-                      <a href={deal.trackingLink} target="_blank" rel="noopener noreferrer" className="block mt-2">
+                      <a href={`/api/deals/${deal.id}/go`} rel="nofollow" className="block mt-2">
                         <Button size="sm" variant="outline" className="w-full border-primary/20" data-testid={`button-deal-link-${deal.id}`}>
-                          딜 링크로 이동 <ExternalLink className="ml-1 h-3 w-3" />
+                          딜 링크로 구매하기 <ExternalLink className="ml-1 h-3 w-3" />
                         </Button>
                       </a>
                     )}
