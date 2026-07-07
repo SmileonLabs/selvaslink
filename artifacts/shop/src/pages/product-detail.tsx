@@ -180,6 +180,7 @@ function StockBadge({ status }: { status: string }) {
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [quantity, setQuantity] = useState(1);
+  const [selectedImage, setSelectedImage] = useState(0);
   const { addItem } = useCart();
 
   const { data: product, isLoading: productLoading } = useGetProduct(id!);
@@ -234,16 +235,42 @@ export default function ProductDetailPage() {
         </Link>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-          {/* Image */}
-          <div className="aspect-square bg-muted rounded-xl overflow-hidden" data-testid="product-image">
-            {product.imageUrl ? (
-              <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <Package className="h-24 w-24 text-muted-foreground/20" />
+          {/* Gallery */}
+          {(() => {
+            const gallery = (product.images && product.images.length > 0)
+              ? product.images
+              : (product.imageUrl ? [product.imageUrl] : []);
+            const activeIndex = Math.min(selectedImage, Math.max(0, gallery.length - 1));
+            return (
+              <div className="flex flex-col gap-3">
+                <div className="aspect-square bg-muted rounded-xl overflow-hidden" data-testid="product-image">
+                  {gallery.length > 0 ? (
+                    <img src={gallery[activeIndex]} alt={product.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <Package className="h-24 w-24 text-muted-foreground/20" />
+                    </div>
+                  )}
+                </div>
+                {gallery.length > 1 && (
+                  <div className="grid grid-cols-4 gap-3" data-testid="product-thumbnails">
+                    {gallery.map((src, i) => (
+                      <button
+                        key={src}
+                        type="button"
+                        onClick={() => setSelectedImage(i)}
+                        className={`aspect-square bg-muted rounded-lg overflow-hidden border-2 transition-colors ${i === activeIndex ? "border-primary" : "border-transparent hover:border-muted-foreground/30"}`}
+                        data-testid={`product-thumbnail-${i}`}
+                        aria-label={`${product.name} 이미지 ${i + 1}`}
+                      >
+                        <img src={src} alt={`${product.name} ${i + 1}`} className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            );
+          })()}
 
           {/* Info */}
           <div className="flex flex-col">

@@ -1055,6 +1055,10 @@ components:
           type: string
         imageUrl:
           type: ["string", "null"]
+        images:
+          type: array
+          items:
+            type: string
         category:
           type: string
         price:

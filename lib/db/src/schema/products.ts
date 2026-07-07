@@ -13,6 +13,7 @@ export const productsTable = pgTable("products", {
   creatorId: uuid("creator_id").references(() => creatorsTable.id),
   name: text("name").notNull(),
   imageUrl: text("image_url"),
+  images: text("images").array().notNull().default([]),
   category: text("category").notNull(),
   price: numeric("price", { precision: 12, scale: 2 }).notNull(),
   commissionRate: numeric("commission_rate", { precision: 5, scale: 2 }).notNull(),

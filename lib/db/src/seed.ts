@@ -180,6 +180,15 @@ export async function runSeedInserts(
       { brandId: brand6.id, name: "데코하우스 우드 리드 디퓨저", imageUrl: "/shop/products/reed-diffuser.png", category: "인테리어", price: "26000", commissionRate: "15", description: "은은한 향이 오래 지속되는 우드 리드 디퓨저입니다. 라탄 스틱이 향을 천천히 발산해 과하지 않게 공간을 채우며, 깔끔한 글라스 보틀 디자인으로 어디에 두어도 인테리어 소품이 됩니다. 현관, 욕실, 거실에 두기 좋습니다.", targetCustomer: "은은한 룸 프래그런스를 찾는 분", sellingPoints: ["오래 지속되는 향", "라탄 스틱 포함", "깔끔한 글라스 보틀", "공간별 활용"], caution: "직사광선을 피해 보관하세요. 내용물이 피부나 눈에 닿지 않도록 주의하고, 도장면 위에 직접 올려두지 마세요.", stockStatus: "in_stock", status: "active" },
       { brandId: brand6.id, name: "데코하우스 미니멀 우드 벽시계", imageUrl: "/shop/products/wall-clock.png", category: "인테리어", price: "34000", commissionRate: "16", description: "깔끔한 원목 프레임의 미니멀 벽시계입니다. 군더더기 없는 화이트 문자판과 무소음 무브먼트로 조용한 공간에서도 부담이 없으며, 어떤 벽에 걸어도 잘 어울리는 시야가 넓은 디자인입니다. 거실, 침실, 주방 어디에나 무난하게 매치됩니다.", targetCustomer: "심플한 인테리어를 선호하는 분", sellingPoints: ["원목 프레임", "무소음 무브먼트", "넓은 시야 디자인", "공간 범용성"], caution: "건전지(AA 1개)는 포함되어 있지 않습니다. 습기가 많은 곳에는 설치를 피해주세요.", stockStatus: "in_stock", status: "active" },
   ];
+  for (const pv of productValues) {
+    if (pv.imageUrl) {
+      pv.images = [
+        pv.imageUrl,
+        pv.imageUrl.replace(".png", "-detail.png"),
+        pv.imageUrl.replace(".png", "-styled.png"),
+      ];
+    }
+  }
   const products = await insertProductsForMode(tx, productValues, mode);
 
   if (mode === "additive") {

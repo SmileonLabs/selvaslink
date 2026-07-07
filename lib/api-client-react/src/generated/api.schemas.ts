@@ -270,6 +270,7 @@ export interface Product {
   name: string;
   /** @nullable */
   imageUrl?: string | null;
+  images?: string[];
   category: string;
   price: number;
   commissionRate: number;
