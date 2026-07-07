@@ -6,4 +6,5 @@
 - [localStorage hook multi-instance sync](localstorage-hook-multi-instance.md) — per-instance localStorage hooks (cart) go stale across components; need a same-tab custom event listener + read-latest-on-mutate, native `storage` is cross-tab only.
 - [Production DB seeding](prod-db-seeding.md) — empty prod DB persists across republishes (copy only runs at prod DB creation); fix = app-startup seed-if-empty (txn + advisory lock, data-only, non-fatal).
 - [Demo seed auto-resyncs to prod](seed-prod-refresh.md) — `seedOrResync` at api-server startup rebuilds seed tables to match seed edits on deploy; guarded by orders==0 + ACCESS EXCLUSIVE lock + FK-safe deletes so real orders are never wiped.
+- [Demo review realism](demo-review-realism.md) — seed 구매후기 need length variety AND rating-tone consistency (2★ critical, not "만족합니다"); watch Korean josa when concatenating clauses ending in "요".
 - [UUID route param validation](uuid-param-validation.md) — routes putting a request id into a Postgres uuid WHERE must validate UUID shape first (regex), else malformed input throws → 500 (no central DB-error middleware).
