@@ -1,15 +1,175 @@
 import { useState } from "react";
 import { Link, useParams } from "wouter";
-import { ArrowLeft, Package, ShoppingCart, Users, Minus, Plus, ExternalLink } from "lucide-react";
+import { ArrowLeft, Package, ShoppingCart, Users, Minus, Plus, ExternalLink, Star, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { useGetProduct, useListDeals } from "@workspace/api-client-react";
+import {
+  useGetProduct,
+  useListDeals,
+  useListProductReviews,
+  useCreateReview,
+  getListProductReviewsQueryKey,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { formatPrice, formatDate } from "@/lib/format";
 import { useCart } from "@/hooks/use-cart";
+import { useAuth } from "@/hooks/use-auth";
+import { toast } from "@/hooks/use-toast";
+
+function Stars({ rating, size = 16, className = "" }: { rating: number; size?: number; className?: string }) {
+  return (
+    <div className={`flex items-center gap-0.5 ${className}`} data-testid="stars-display">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <Star
+          key={i}
+          style={{ width: size, height: size }}
+          className={i < rating ? "fill-amber-400 text-amber-400" : "fill-none text-muted-foreground/30"}
+        />
+      ))}
+    </div>
+  );
+}
+
+function ReviewSection({ productId }: { productId: string }) {
+  const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuth();
+  const { data: reviews, isLoading } = useListProductReviews(productId);
+  const [rating, setRating] = useState(5);
+  const [hover, setHover] = useState(0);
+  const [comment, setComment] = useState("");
+
+  const createReview = useCreateReview({
+    mutation: {
+      onSuccess: () => {
+        void queryClient.invalidateQueries({ queryKey: getListProductReviewsQueryKey(productId) });
+        setComment("");
+        setRating(5);
+        setHover(0);
+        toast({ title: "구매후기가 등록되었습니다." });
+      },
+      onError: () => {
+        toast({ title: "후기 등록에 실패했습니다. 다시 시도해 주세요." });
+      },
+    },
+  });
+
+  const list = reviews ?? [];
+  const average = list.length > 0 ? list.reduce((sum, r) => sum + r.rating, 0) / list.length : 0;
+
+  const handleSubmit = () => {
+    if (!comment.trim()) {
+      toast({ title: "후기 내용을 입력해 주세요." });
+      return;
+    }
+    createReview.mutate({ data: { productId, rating, comment: comment.trim() } });
+  };
+
+  return (
+    <div className="mt-12" data-testid="section-product-reviews">
+      <div className="flex items-center gap-2 mb-4">
+        <Star className="h-5 w-5 text-amber-400" />
+        <h2 className="text-lg font-bold">구매후기</h2>
+        {!isLoading && <span className="text-sm text-muted-foreground">({list.length}개)</span>}
+        {!isLoading && list.length > 0 && (
+          <div className="flex items-center gap-1.5 ml-auto">
+            <Stars rating={Math.round(average)} />
+            <span className="text-sm font-semibold" data-testid="reviews-average">{average.toFixed(1)}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Write form */}
+      {isAuthenticated ? (
+        <Card className="mb-6 border-primary/20" data-testid="review-form">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-sm font-medium">별점</span>
+              <div className="flex items-center gap-0.5" data-testid="review-rating-input">
+                {Array.from({ length: 5 }).map((_, i) => {
+                  const value = i + 1;
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setRating(value)}
+                      onMouseEnter={() => setHover(value)}
+                      onMouseLeave={() => setHover(0)}
+                      className="p-0.5"
+                      aria-label={`${value}점`}
+                      data-testid={`review-star-${value}`}
+                    >
+                      <Star
+                        className={`h-6 w-6 ${value <= (hover || rating) ? "fill-amber-400 text-amber-400" : "fill-none text-muted-foreground/40"}`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <Textarea
+              placeholder="상품을 사용해 보신 솔직한 후기를 남겨주세요."
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              rows={3}
+              className="mb-3"
+              data-testid="review-comment-input"
+            />
+            <div className="flex justify-end">
+              <Button onClick={handleSubmit} disabled={createReview.isPending} data-testid="button-submit-review">
+                <Pencil className="mr-2 h-4 w-4" />
+                {createReview.isPending ? "등록 중..." : "후기 등록"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="mb-6 border-dashed">
+          <CardContent className="py-6 text-center" data-testid="review-login-prompt">
+            <p className="text-sm text-muted-foreground mb-3">구매후기를 남기려면 로그인이 필요합니다.</p>
+            <Link href="/login">
+              <Button variant="outline" size="sm" data-testid="button-review-login">로그인하고 후기 작성</Button>
+            </Link>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* List */}
+      {isLoading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 2 }).map((_, i) => <Skeleton key={i} className="h-24" />)}
+        </div>
+      ) : list.length === 0 ? (
+        <Card className="border-dashed">
+          <CardContent className="py-8 text-center text-muted-foreground text-sm" data-testid="no-reviews">
+            아직 등록된 구매후기가 없습니다. 첫 후기를 남겨보세요.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {list.map((review) => (
+            <Card key={review.id} data-testid={`review-card-${review.id}`}>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-sm" data-testid={`review-author-${review.id}`}>{review.authorName}</span>
+                    <Stars rating={review.rating} size={14} />
+                  </div>
+                  <span className="text-xs text-muted-foreground">{formatDate(review.createdAt)}</span>
+                </div>
+                <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-wrap" data-testid={`review-comment-${review.id}`}>{review.comment}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function StockBadge({ status }: { status: string }) {
   if (status === "in_stock") return <Badge variant="outline" className="border-success/30 text-success bg-success/5">재고있음</Badge>;
@@ -202,6 +362,9 @@ export default function ProductDetailPage() {
             </div>
           )}
         </div>
+
+        {/* Reviews */}
+        <ReviewSection productId={product.id} />
 
         <div className="mt-8 text-center">
           <Link href="/products">

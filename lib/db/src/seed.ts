@@ -8,6 +8,7 @@ import {
   settlementsTable,
   activitiesTable,
   ordersTable,
+  reviewsTable,
 } from "./schema";
 
 type SeedTx = Parameters<Parameters<(typeof db)["transaction"]>[0]>[0];
@@ -127,6 +128,9 @@ export async function runSeedInserts(
       { name: "PetDaily", email: "brand4@sellink.io", passwordHash, role: "brand", status: "pending" },
       { name: "DailyMode", email: "brand5@sellink.io", passwordHash, role: "brand", status: "active" },
       { name: "Decohaus", email: "brand6@sellink.io", passwordHash, role: "brand", status: "active" },
+      { name: "김소연", email: "customer@sellink.io", passwordHash, role: "customer", status: "active" },
+      { name: "이준호", email: "customer2@sellink.io", passwordHash, role: "customer", status: "active" },
+      { name: "박서윤", email: "customer3@sellink.io", passwordHash, role: "customer", status: "active" },
   ];
   const users = await insertUsersForMode(tx, userValues, mode);
 
@@ -143,6 +147,9 @@ export async function runSeedInserts(
   const brand3 = byEmail("brand3@sellink.io");
   const brand5 = byEmail("brand5@sellink.io");
   const brand6 = byEmail("brand6@sellink.io");
+  const customer1 = byEmail("customer@sellink.io");
+  const customer2 = byEmail("customer2@sellink.io");
+  const customer3 = byEmail("customer3@sellink.io");
 
   const creatorValues: (typeof creatorsTable.$inferInsert)[] = [
       { userId: creator1.id, channelName: "김아린 ARINKIM", platform: "youtube", profileUrl: "https://www.youtube.com/@_ARINKIM", avatarUrl: "/shop/creators/arinkim.jpg", followers: 70800, category: "뷰티", linkerId: linker1.id, totalCampaigns: 8, totalRevenue: "1200000" },
@@ -215,6 +222,20 @@ export async function runSeedInserts(
     { userId: linker1.id, type: "settlement_requested", message: "링커 김민준님이 정산을 신청했습니다." },
     { userId: creator3.id, type: "settlement_requested", message: "크리에이터 강태양님이 정산을 신청했습니다." },
     { userId: admin.id, type: "settlement_paid", message: "이서연님 정산이 완료되었습니다." },
+  ]);
+
+  const hoodie = products.find((p) => p.name === "데일리모드 오버핏 후드 스웨트셔츠")!;
+  const lamp = products.find((p) => p.name === "데코하우스 라탄 우드 무드등")!;
+
+  await tx.insert(reviewsTable).values([
+    { productId: colla!.id, userId: customer1.id, authorName: customer1.name, rating: 5, comment: "섭취가 간편하고 맛도 좋아요. 꾸준히 먹으니 피부가 촉촉해진 느낌이라 만족합니다." },
+    { productId: colla!.id, userId: customer2.id, authorName: customer2.name, rating: 4, comment: "새콤달콤해서 물 없이 먹기 좋아요. 다음에도 재구매할 생각입니다." },
+    { productId: yoga!.id, userId: customer1.id, authorName: customer1.name, rating: 5, comment: "두께가 적당해서 무릎이 편하고 미끄럼 방지도 확실해요. 접어서 보관하기도 좋습니다." },
+    { productId: band!.id, userId: customer3.id, authorName: customer3.name, rating: 5, comment: "강도별로 구성되어 있어 초보자도 활용하기 좋아요. 파우치도 있어서 휴대가 편합니다." },
+    { productId: tea!.id, userId: customer2.id, authorName: customer2.name, rating: 4, comment: "자기 전에 부담 없이 마시기 좋아요. 향이 은은하고 깔끔합니다." },
+    { productId: wrap!.id, userId: customer3.id, authorName: customer3.name, rating: 5, comment: "순면이라 아기 피부에 자극이 없고 통기성도 좋아요. 세탁 후에도 형태가 잘 유지됩니다." },
+    { productId: hoodie.id, userId: customer1.id, authorName: customer1.name, rating: 4, comment: "기모라 따뜻하고 오버핏이 예뻐요. 정사이즈라 평소 사이즈로 주문하면 됩니다." },
+    { productId: lamp.id, userId: customer2.id, authorName: customer2.name, rating: 5, comment: "은은한 조명이 분위기를 살려줘요. 침실에 두니 아늑하고 좋습니다." },
   ]);
 
   return {
@@ -344,6 +365,7 @@ export async function seedOrResync(
     // FK-safe explicit deletes (children first). Never CASCADE — if any row in
     // orders/order_items referenced a product the delete would error and the
     // whole transaction would roll back, so real order data can never be lost.
+    await tx.delete(reviewsTable);
     await tx.delete(activitiesTable);
     await tx.delete(settlementsTable);
     await tx.delete(dealsTable);

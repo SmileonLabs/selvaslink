@@ -209,6 +209,46 @@ paths:
         "404":
           description: Not found
 
+  /products/{id}/reviews:
+    get:
+      operationId: listProductReviews
+      tags: [reviews]
+      summary: List reviews for a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+
+  /reviews:
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Create a product review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewInput"
+      responses:
+        "201":
+          description: Review created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
   /users:
     get:
       operationId: listUsers
@@ -891,6 +931,36 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CreateOrderItemInput"
+
+    Review:
+      type: object
+      required: [id, productId, userId, authorName, rating, comment, createdAt]
+      properties:
+        id:
+          type: string
+        productId:
+          type: string
+        userId:
+          type: string
+        authorName:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type: string
+        createdAt:
+          type: string
+
+    CreateReviewInput:
+      type: object
+      required: [productId, rating, comment]
+      properties:
+        productId:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type: string
 
     UserUpdate:
       type: object

@@ -131,6 +131,22 @@ export interface CreateOrderInput {
   items: CreateOrderItemInput[];
 }
 
+export interface Review {
+  id: string;
+  productId: string;
+  userId: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export interface CreateReviewInput {
+  productId: string;
+  rating: number;
+  comment: string;
+}
+
 export interface UserUpdate {
   name?: string;
   email?: string;

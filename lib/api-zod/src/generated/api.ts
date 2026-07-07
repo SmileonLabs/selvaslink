@@ -257,6 +257,35 @@ export const CancelOrderResponse = zod.object({
 
 
 /**
+ * @summary List reviews for a product
+ */
+export const ListProductReviewsParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const ListProductReviewsResponseItem = zod.object({
+  "id": zod.string(),
+  "productId": zod.string(),
+  "userId": zod.string(),
+  "authorName": zod.string(),
+  "rating": zod.number(),
+  "comment": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListProductReviewsResponse = zod.array(ListProductReviewsResponseItem)
+
+
+/**
+ * @summary Create a product review
+ */
+export const CreateReviewBody = zod.object({
+  "productId": zod.string(),
+  "rating": zod.number(),
+  "comment": zod.string()
+})
+
+
+/**
  * @summary List all users
  */
 export const ListUsersQueryParams = zod.object({
