@@ -1,5 +1,4 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "dnNy15KoUKW6rGcubK-B6"
@@ -120,3 +119,63 @@ id = "WViQcOyuoSKxsxWd3L3H_"
 uri = "file://artifacts/shop/public/products/wall-clock.png"
 type = "image"
 title = "generated_image"
+
+[[outputs]]
+id = "FkPUWq32yL2p_gp0iGSix"
+uri = "file://attached_assets/stock_images/haneulshop.jpg"
+type = "image"
+title = "young Korean woman fashion influencer portrait headshot"
+
+[[outputs]]
+id = "p6jg_8Y_8hxPZhR_yigdI"
+uri = "file://attached_assets/stock_images/sehoon_homecafe.jpg"
+type = "image"
+title = "Korean man barista making coffee home cafe portrait"
+
+[[outputs]]
+id = "NuoHQEMyqYTqqKYJ4IlM5"
+uri = "file://attached_assets/stock_images/boram_beauty.jpg"
+type = "image"
+title = "Korean woman beauty makeup portrait headshot"
+
+[[outputs]]
+id = "oYWMSL_rOUwguzqFO0-2J"
+uri = "file://attached_assets/stock_images/dohyunfit.jpg"
+type = "image"
+title = "Korean man fitness trainer gym portrait"
+
+[[outputs]]
+id = "bePz-wo-rhYwNx0mduWdd"
+uri = "file://attached_assets/stock_images/sujin_mom.jpg"
+type = "image"
+title = "young Korean mother holding baby portrait"
+
+[[outputs]]
+id = "r76rgZHD01Fj2HsxN99ik"
+uri = "file://attached_assets/stock_images/yuri_interior.jpg"
+type = "image"
+title = "woman in stylish modern home interior portrait"
+
+[[outputs]]
+id = "tEgdLE_TecA0WIlbtGwKe"
+uri = "file://attached_assets/stock_images/minhyuk_life.jpg"
+type = "image"
+title = "young Korean man casual lifestyle portrait headshot"
+
+[[outputs]]
+id = "-XcMBwQm5Uf3PTZO_irga"
+uri = "file://attached_assets/stock_images/jiacook.jpg"
+type = "image"
+title = "Korean woman cooking in kitchen portrait"
+
+[[outputs]]
+id = "ZelE1-h_XX57SMH4JiMVi"
+uri = "file://attached_assets/stock_images/seojun_pet.jpg"
+type = "image"
+title = "young man holding a small dog portrait"
+
+[[outputs]]
+id = "pbubpYxNXR3KYuIpamCom"
+uri = "file://attached_assets/stock_images/yerin_daily.jpg"
+type = "image"
+title = "Korean woman street fashion outfit portrait"
