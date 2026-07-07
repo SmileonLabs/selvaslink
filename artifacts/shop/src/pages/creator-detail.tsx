@@ -88,7 +88,7 @@ export default function CreatorDetailPage() {
                     {formatPlatform(creator.platform)} 채널 방문
                   </a>
                 )}
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                   <div className="text-center bg-muted/50 rounded-lg py-3">
                     <p className="text-lg font-bold text-primary" data-testid="creator-followers">{formatFollowers(creator.followers)}</p>
                     <p className="text-xs text-muted-foreground">팔로워</p>
@@ -96,10 +96,6 @@ export default function CreatorDetailPage() {
                   <div className="text-center bg-muted/50 rounded-lg py-3">
                     <p className="text-lg font-bold text-primary">{creator.totalCampaigns ?? 0}</p>
                     <p className="text-xs text-muted-foreground">총 캠페인</p>
-                  </div>
-                  <div className="text-center bg-muted/50 rounded-lg py-3">
-                    <p className="text-lg font-bold text-primary">{activeDeals.length}</p>
-                    <p className="text-xs text-muted-foreground">진행 딜</p>
                   </div>
                 </div>
               </div>

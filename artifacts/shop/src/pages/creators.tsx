@@ -44,14 +44,10 @@ function CreatorCard({ creator }: { creator: Creator }) {
             <Badge variant="secondary" className="text-xs">{creator.category}</Badge>
             <Badge variant="outline" className="text-xs">{formatPlatform(creator.platform)}</Badge>
           </div>
-          <div className="grid grid-cols-2 gap-2 text-center">
+          <div className="text-center">
             <div className="bg-muted/50 rounded-lg py-2">
               <p className="text-sm font-bold text-primary">{formatFollowers(creator.followers)}</p>
               <p className="text-xs text-muted-foreground">팔로워</p>
-            </div>
-            <div className="bg-muted/50 rounded-lg py-2">
-              <p className="text-sm font-bold text-primary">{creator.activeDeals ?? 0}</p>
-              <p className="text-xs text-muted-foreground">진행 딜</p>
             </div>
           </div>
         </Link>
