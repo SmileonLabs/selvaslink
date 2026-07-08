@@ -35,6 +35,13 @@ on mutable natural keys (name/email/channelName): renames are treated as new row
 left intact) and a non-seed row sharing a seed name blocks that insert; add a stable
 `seed_key` column if that becomes a problem.
 
+**Column backfill exception:** when a NEW column (e.g. an images gallery array) is
+added to a seed table, prod rows get the column default after the publish schema diff
+but the orders guard blocks a resync. Solution shape: a non-destructive, idempotent
+backfill UPDATE at the top of `seedOrResync` (after the advisory lock) that derives
+the value from existing data and only touches rows where the column is NULL/empty —
+safe on every boot regardless of orders.
+
 **How to apply:** to push changed demo content (swap creators, add/remove products)
 to production, just edit the seed and republish. To detect more kinds of drift, widen
 the name-set constants used by the in-sync check. If you ever need to force a resync on

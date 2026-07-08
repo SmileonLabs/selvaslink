@@ -333,6 +333,23 @@ export async function seedOrResync(
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(${SEED_LOCK_KEY})`);
 
+    // Non-destructive backfill: populate the images gallery for any product
+    // that predates the images column. Derives [-detail, -styled] variants
+    // from image_url (same filename convention as the seed). Safe to run on
+    // every boot — only touches rows where images is still NULL/empty, and
+    // never modifies order data.
+    await tx.execute(sql`
+      UPDATE products
+      SET images = ARRAY[
+        image_url,
+        regexp_replace(image_url, '\\.png$', '-detail.png'),
+        regexp_replace(image_url, '\\.png$', '-styled.png')
+      ]
+      WHERE image_url IS NOT NULL
+        AND image_url LIKE '/shop/products/%.png'
+        AND (images IS NULL OR cardinality(images) = 0)
+    `);
+
     const existing = await tx
       .select({ id: productsTable.id })
       .from(productsTable)
