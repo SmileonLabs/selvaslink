@@ -35,6 +35,17 @@ const SEED_PRODUCT_NAMES = [
   "데코하우스 미니멀 우드 벽시계",
 ];
 
+const SEED_REVIEWS = [
+  { productName: "글로우핏 콜라겐 젤리", customerEmail: "customer@sellink.io", rating: 5, comment: "섭취가 간편하고 맛도 좋아요. 꾸준히 먹으니 피부가 촉촉해진 느낌이라 만족합니다." },
+  { productName: "글로우핏 콜라겐 젤리", customerEmail: "customer2@sellink.io", rating: 4, comment: "새콤달콤해서 물 없이 먹기 좋아요. 다음에도 재구매할 생각입니다." },
+  { productName: "홈핏 접이식 요가매트", customerEmail: "customer@sellink.io", rating: 5, comment: "두께가 적당해서 무릎이 편하고 미끄럼 방지도 확실해요. 접어서 보관하기도 좋습니다." },
+  { productName: "홈핏 저항 밴드 세트", customerEmail: "customer3@sellink.io", rating: 5, comment: "강도별로 구성되어 있어 초보자도 활용하기 좋아요. 파우치도 있어서 휴대가 편합니다." },
+  { productName: "글로우핏 다이어트 티", customerEmail: "customer2@sellink.io", rating: 4, comment: "자기 전에 부담 없이 마시기 좋아요. 향이 은은하고 깔끔합니다." },
+  { productName: "맘케어 순면 포대기", customerEmail: "customer3@sellink.io", rating: 5, comment: "순면이라 아기 피부에 자극이 없고 통기성도 좋아요. 세탁 후에도 형태가 잘 유지됩니다." },
+  { productName: "데일리모드 오버핏 후드 스웨트셔츠", customerEmail: "customer@sellink.io", rating: 4, comment: "기모라 따뜻하고 오버핏이 예뻐요. 정사이즈라 평소 사이즈로 주문하면 됩니다." },
+  { productName: "데코하우스 라탄 우드 무드등", customerEmail: "customer2@sellink.io", rating: 5, comment: "은은한 조명이 분위기를 살려줘요. 침실에 두니 아늑하고 좋습니다." },
+];
+
 const SEED_CREATOR_NAMES = [
   "김아린 ARINKIM",
   "연두네 greeny",
@@ -233,19 +244,18 @@ export async function runSeedInserts(
     { userId: admin.id, type: "settlement_paid", message: "이서연님 정산이 완료되었습니다." },
   ]);
 
-  const hoodie = products.find((p) => p.name === "데일리모드 오버핏 후드 스웨트셔츠")!;
-  const lamp = products.find((p) => p.name === "데코하우스 라탄 우드 무드등")!;
-
-  await tx.insert(reviewsTable).values([
-    { productId: colla!.id, userId: customer1.id, authorName: customer1.name, rating: 5, comment: "섭취가 간편하고 맛도 좋아요. 꾸준히 먹으니 피부가 촉촉해진 느낌이라 만족합니다." },
-    { productId: colla!.id, userId: customer2.id, authorName: customer2.name, rating: 4, comment: "새콤달콤해서 물 없이 먹기 좋아요. 다음에도 재구매할 생각입니다." },
-    { productId: yoga!.id, userId: customer1.id, authorName: customer1.name, rating: 5, comment: "두께가 적당해서 무릎이 편하고 미끄럼 방지도 확실해요. 접어서 보관하기도 좋습니다." },
-    { productId: band!.id, userId: customer3.id, authorName: customer3.name, rating: 5, comment: "강도별로 구성되어 있어 초보자도 활용하기 좋아요. 파우치도 있어서 휴대가 편합니다." },
-    { productId: tea!.id, userId: customer2.id, authorName: customer2.name, rating: 4, comment: "자기 전에 부담 없이 마시기 좋아요. 향이 은은하고 깔끔합니다." },
-    { productId: wrap!.id, userId: customer3.id, authorName: customer3.name, rating: 5, comment: "순면이라 아기 피부에 자극이 없고 통기성도 좋아요. 세탁 후에도 형태가 잘 유지됩니다." },
-    { productId: hoodie.id, userId: customer1.id, authorName: customer1.name, rating: 4, comment: "기모라 따뜻하고 오버핏이 예뻐요. 정사이즈라 평소 사이즈로 주문하면 됩니다." },
-    { productId: lamp.id, userId: customer2.id, authorName: customer2.name, rating: 5, comment: "은은한 조명이 분위기를 살려줘요. 침실에 두니 아늑하고 좋습니다." },
-  ]);
+  const reviewRows = SEED_REVIEWS.map((r) => {
+    const product = products.find((p) => p.name === r.productName)!;
+    const user = byEmail(r.customerEmail);
+    return {
+      productId: product.id,
+      userId: user.id,
+      authorName: user.name,
+      rating: r.rating,
+      comment: r.comment,
+    };
+  });
+  await tx.insert(reviewsTable).values(reviewRows);
 
   return {
     users: users.length,
@@ -349,6 +359,33 @@ export async function seedOrResync(
         AND image_url LIKE '/shop/products/%.png'
         AND (images IS NULL OR cardinality(images) = 0)
     `);
+
+    // Non-destructive backfill: seed the demo purchase reviews on databases
+    // that predate the reviews seed (e.g. production with real orders, where
+    // the destructive resync path is intentionally skipped). Each seed review
+    // targets exactly one product (oldest row wins if names ever collide) and
+    // is guarded by a per-row NOT EXISTS on (product, user, comment), so it is
+    // idempotent, self-heals partial states, and never duplicates or touches
+    // user-written reviews.
+    for (const r of SEED_REVIEWS) {
+      await tx.execute(sql`
+        INSERT INTO reviews (product_id, user_id, author_name, rating, comment)
+        SELECT p.id, u.id, u.name, ${r.rating}, ${r.comment}
+        FROM (
+          SELECT id FROM products
+          WHERE name = ${r.productName}
+          ORDER BY created_at ASC, id ASC
+          LIMIT 1
+        ) p
+        JOIN users u ON u.email = ${r.customerEmail}
+        WHERE NOT EXISTS (
+          SELECT 1 FROM reviews rv
+          WHERE rv.product_id = p.id
+            AND rv.user_id = u.id
+            AND rv.comment = ${r.comment}
+        )
+      `);
+    }
 
     const existing = await tx
       .select({ id: productsTable.id })
