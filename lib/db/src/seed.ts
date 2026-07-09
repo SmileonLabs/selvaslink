@@ -35,16 +35,194 @@ const SEED_PRODUCT_NAMES = [
   "데코하우스 미니멀 우드 벽시계",
 ];
 
-const SEED_REVIEWS = [
-  { productName: "글로우핏 콜라겐 젤리", customerEmail: "customer@sellink.io", rating: 5, comment: "섭취가 간편하고 맛도 좋아요. 꾸준히 먹으니 피부가 촉촉해진 느낌이라 만족합니다." },
-  { productName: "글로우핏 콜라겐 젤리", customerEmail: "customer2@sellink.io", rating: 4, comment: "새콤달콤해서 물 없이 먹기 좋아요. 다음에도 재구매할 생각입니다." },
-  { productName: "홈핏 접이식 요가매트", customerEmail: "customer@sellink.io", rating: 5, comment: "두께가 적당해서 무릎이 편하고 미끄럼 방지도 확실해요. 접어서 보관하기도 좋습니다." },
-  { productName: "홈핏 저항 밴드 세트", customerEmail: "customer3@sellink.io", rating: 5, comment: "강도별로 구성되어 있어 초보자도 활용하기 좋아요. 파우치도 있어서 휴대가 편합니다." },
-  { productName: "글로우핏 다이어트 티", customerEmail: "customer2@sellink.io", rating: 4, comment: "자기 전에 부담 없이 마시기 좋아요. 향이 은은하고 깔끔합니다." },
-  { productName: "맘케어 순면 포대기", customerEmail: "customer3@sellink.io", rating: 5, comment: "순면이라 아기 피부에 자극이 없고 통기성도 좋아요. 세탁 후에도 형태가 잘 유지됩니다." },
-  { productName: "데일리모드 오버핏 후드 스웨트셔츠", customerEmail: "customer@sellink.io", rating: 4, comment: "기모라 따뜻하고 오버핏이 예뻐요. 정사이즈라 평소 사이즈로 주문하면 됩니다." },
-  { productName: "데코하우스 라탄 우드 무드등", customerEmail: "customer2@sellink.io", rating: 5, comment: "은은한 조명이 분위기를 살려줘요. 침실에 두니 아늑하고 좋습니다." },
+const SEED_REVIEW_TARGETS: { name: string; category: string }[] = [
+  { name: "글로우핏 콜라겐 젤리", category: "식품/건강" },
+  { name: "맘케어 유아 영양제 세트", category: "육아" },
+  { name: "홈핏 접이식 요가매트", category: "운동/헬스" },
+  { name: "홈핏 저항 밴드 세트", category: "운동/헬스" },
+  { name: "글로우핏 다이어트 티", category: "식품/건강" },
+  { name: "맘케어 순면 포대기", category: "육아" },
+  { name: "홈핏 스마트 줄넘기", category: "운동/헬스" },
+  { name: "데일리모드 오버핏 후드 스웨트셔츠", category: "의류" },
+  { name: "데일리모드 크루넥 니트 스웨터", category: "의류" },
+  { name: "데일리모드 와이드핏 데님 팬츠", category: "의류" },
+  { name: "데일리모드 오버사이즈 린넨 셔츠", category: "의류" },
+  { name: "데일리모드 클래식 트렌치 코트", category: "의류" },
+  { name: "데코하우스 라탄 우드 무드등", category: "인테리어" },
+  { name: "데코하우스 세라믹 플라워 베이스", category: "인테리어" },
+  { name: "데코하우스 코튼 니트 쿠션 커버", category: "인테리어" },
+  { name: "데코하우스 우드 리드 디퓨저", category: "인테리어" },
+  { name: "데코하우스 미니멀 우드 벽시계", category: "인테리어" },
 ];
+
+const REVIEW_AUTHOR_NAMES = [
+  "김소연", "이준호", "박서윤", "최민재", "정하은", "강도윤", "윤지우", "임서연",
+  "한지민", "오세훈", "신유나", "송민석", "황예린", "조은우", "배수아", "문지호",
+  "양하린", "허준서", "남소율", "권태윤", "백서현", "안도현", "유채원", "홍시우",
+  "전예나", "고건우", "심다은", "노주원", "하윤서", "구민찬", "성아린", "차은호",
+  "표지안", "석하람", "명주하", "위서준", "국세아", "제이든", "탁윤호", "피현서",
+];
+
+const GENERIC_REVIEW_POOL: { rating: number; comment: string }[] = [
+  { rating: 5, comment: "배송도 빠르고 포장도 꼼꼼했어요. 제품 상태 아주 좋습니다." },
+  { rating: 5, comment: "기대 이상이에요. 주변에도 추천했습니다." },
+  { rating: 5, comment: "사진이랑 똑같아요. 믿고 구매하셔도 됩니다." },
+  { rating: 5, comment: "선물용으로 샀는데 받으신 분이 정말 좋아하셨어요." },
+  { rating: 5, comment: "재구매입니다. 처음 써보고 만족해서 또 샀어요." },
+  { rating: 5, comment: "품질 대비 가격이 정말 착해요. 강력 추천합니다." },
+  { rating: 5, comment: "고민 많이 했는데 사길 잘했어요. 대만족입니다." },
+  { rating: 5, comment: "마감이 깔끔하고 디테일이 좋아요. 오래 쓸 것 같습니다." },
+  { rating: 5, comment: "세 번째 구매예요. 늘 한결같은 품질이라 믿고 삽니다." },
+  { rating: 5, comment: "리뷰 보고 샀는데 후기가 괜히 좋은 게 아니었네요." },
+  { rating: 4, comment: "전반적으로 만족합니다. 배송이 하루 늦은 것만 빼면 좋아요." },
+  { rating: 4, comment: "가성비 좋아요. 이 가격에 이 정도면 충분합니다." },
+  { rating: 4, comment: "품질은 좋은데 포장이 조금 아쉬웠어요. 제품 자체는 만족합니다." },
+  { rating: 4, comment: "실물이 사진보다 조금 다르긴 한데 전체적으로 만족스러워요." },
+  { rating: 4, comment: "무난하게 잘 쓰고 있어요. 재구매 의사 있습니다." },
+  { rating: 4, comment: "생각보다 괜찮네요. 지인 추천으로 샀는데 만족합니다." },
+  { rating: 4, comment: "배송이 빨라서 좋았어요. 품질도 준수합니다." },
+  { rating: 4, comment: "딱 설명대로예요. 과장 없이 정직한 제품입니다." },
+  { rating: 3, comment: "쓸만해요. 특별히 좋지도 나쁘지도 않은 평범한 제품입니다." },
+  { rating: 3, comment: "가격 생각하면 나쁘지 않아요. 큰 기대는 안 하는 게 좋아요." },
+  { rating: 3, comment: "보통이에요. 급하게 필요해서 샀는데 그럭저럭 만족합니다." },
+];
+
+const CATEGORY_REVIEW_POOL: Record<string, { rating: number; comment: string }[]> = {
+  "식품/건강": [
+    { rating: 5, comment: "맛이 깔끔하고 먹기 편해요. 꾸준히 챙겨 먹고 있습니다." },
+    { rating: 5, comment: "매일 챙겨 먹기 부담 없어서 좋아요. 효과도 조금씩 느껴집니다." },
+    { rating: 5, comment: "가족들이랑 같이 먹으려고 추가 주문했어요." },
+    { rating: 4, comment: "맛은 좋은데 양이 조금 아쉬워요. 그래도 재구매 예정입니다." },
+    { rating: 4, comment: "휴대하기 편해서 회사에서도 챙겨 먹기 좋아요." },
+    { rating: 5, comment: "유통기한도 넉넉하고 포장 상태 완벽했습니다." },
+    { rating: 4, comment: "향이 은은하고 부담스럽지 않아요. 매일 먹기 좋습니다." },
+    { rating: 3, comment: "맛은 무난한데 아직 효과는 잘 모르겠어요. 꾸준히 먹어보려고요." },
+    { rating: 5, comment: "부모님 드리려고 샀는데 맛있다고 하셔서 또 주문했어요." },
+  ],
+  "육아": [
+    { rating: 5, comment: "아이가 잘 받아들여서 다행이에요. 엄마들 사이에서 입소문 난 이유가 있네요." },
+    { rating: 5, comment: "아기한테 쓰는 거라 꼼꼼히 알아보고 샀는데 믿을 만해요." },
+    { rating: 5, comment: "둘째 때도 쓰려고 하나 더 구매했습니다." },
+    { rating: 4, comment: "아이가 좋아해요. 가격이 조금만 더 저렴하면 좋겠어요." },
+    { rating: 5, comment: "선물 받고 너무 좋아서 저도 하나 더 샀어요. 육아 필수템입니다." },
+    { rating: 4, comment: "품질이 안심되는 제품이에요. 조리원 동기들한테도 추천했어요." },
+    { rating: 5, comment: "아기 피부에 자극 없이 잘 쓰고 있어요. 순한 제품 찾으신다면 추천해요." },
+    { rating: 3, comment: "무난해요. 아이마다 다를 수 있으니 참고하세요." },
+    { rating: 5, comment: "출산 선물로 최고예요. 실용적이라 받는 분마다 좋아하세요." },
+  ],
+  "운동/헬스": [
+    { rating: 5, comment: "홈트 시작하면서 샀는데 운동할 맛 나요. 매일 쓰고 있습니다." },
+    { rating: 5, comment: "내구성이 좋아서 험하게 써도 끄떡없어요." },
+    { rating: 4, comment: "초보자가 쓰기 딱 좋아요. 설명서도 친절합니다." },
+    { rating: 5, comment: "운동 자극이 확실히 달라요. 진작 살 걸 그랬습니다." },
+    { rating: 4, comment: "부피가 크지 않아서 원룸에서도 부담 없이 쓸 수 있어요." },
+    { rating: 5, comment: "헬스장 안 가고 집에서 운동하기 딱이에요. 강추합니다." },
+    { rating: 4, comment: "마감이 튼튼하고 그립감이 좋아요. 운동할 때 안정적입니다." },
+    { rating: 3, comment: "무난한 제품이에요. 고급 장비 기대하시면 아쉬울 수 있어요." },
+    { rating: 5, comment: "매일 30분씩 쓰고 있는데 운동 습관 만드는 데 큰 도움이 됐어요." },
+  ],
+  "의류": [
+    { rating: 5, comment: "핏이 정말 예뻐요. 색깔도 화면과 거의 똑같습니다." },
+    { rating: 5, comment: "원단이 탄탄하고 마감이 깔끔해요. 이 가격에 이 퀄리티 놀랍습니다." },
+    { rating: 4, comment: "사이즈 정사이즈예요. 평소 입는 사이즈로 주문하시면 됩니다." },
+    { rating: 5, comment: "매일 손이 가는 옷이에요. 색상별로 하나씩 더 사고 싶어요." },
+    { rating: 4, comment: "세탁 후에도 형태가 잘 유지돼요. 관리하기 편한 옷입니다." },
+    { rating: 5, comment: "데일리로 입기 딱 좋아요. 어디에나 잘 어울립니다." },
+    { rating: 4, comment: "촉감이 부드럽고 착용감이 편해요. 하루 종일 입어도 불편함이 없어요." },
+    { rating: 3, comment: "디자인은 마음에 드는데 원단이 생각보다 얇아요." },
+    { rating: 5, comment: "친구가 어디서 샀냐고 물어봐서 링크 공유했어요. 만족스러운 쇼핑!" },
+  ],
+  "인테리어": [
+    { rating: 5, comment: "집 분위기가 확 달라졌어요. 손님들이 다 어디서 샀냐고 물어봐요." },
+    { rating: 5, comment: "사진보다 실물이 더 예뻐요. 배치하자마자 만족했습니다." },
+    { rating: 4, comment: "퀄리티 대비 가격이 합리적이에요. 인테리어 소품으로 추천합니다." },
+    { rating: 5, comment: "선물용으로도 좋을 것 같아요. 포장도 고급스럽습니다." },
+    { rating: 4, comment: "어떤 인테리어에도 잘 어울리는 무난하고 예쁜 디자인이에요." },
+    { rating: 5, comment: "집들이 선물로 샀다가 저도 하나 더 주문했어요." },
+    { rating: 4, comment: "마감이 깔끔하고 조립도 간단했어요. 설명서대로 하면 금방입니다." },
+    { rating: 3, comment: "예쁘긴 한데 크기가 생각보다 작아요. 사이즈 확인하고 구매하세요." },
+    { rating: 5, comment: "자취방 분위기 내기에 최고예요. 가성비 인테리어템입니다." },
+  ],
+};
+
+// Deterministic PRNG (mulberry32) so every boot generates the exact same
+// review set — this is what keeps the backfill idempotent and dev/prod data
+// identical without storing hundreds of literals.
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashString(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+export interface SeedReviewRow {
+  productName: string;
+  customerEmail: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+const SEED_CUSTOMER_EMAILS = [
+  "customer@sellink.io",
+  "customer2@sellink.io",
+  "customer3@sellink.io",
+];
+
+// Fixed anchor date: review timestamps must be stable across boots, or the
+// NOT EXISTS backfill guard would see "new" rows every restart.
+const REVIEW_DATE_ANCHOR_MS = Date.UTC(2026, 6, 1);
+const REVIEW_DATE_RANGE_DAYS = 180;
+
+export function generateSeedReviews(): SeedReviewRow[] {
+  const rows: SeedReviewRow[] = [];
+  for (const target of SEED_REVIEW_TARGETS) {
+    const rand = mulberry32(hashString(target.name));
+    const count = 10 + Math.floor(rand() * 21); // 10..30
+    const pool = [
+      ...(CATEGORY_REVIEW_POOL[target.category] ?? []),
+      ...GENERIC_REVIEW_POOL,
+    ];
+    // Sample comments and author names without replacement so every
+    // (product, author, comment) row is unique.
+    const poolIdx = pool.map((_, i) => i);
+    const nameIdx = REVIEW_AUTHOR_NAMES.map((_, i) => i);
+    for (let n = 0; n < count && poolIdx.length > 0 && nameIdx.length > 0; n++) {
+      const pi = poolIdx.splice(Math.floor(rand() * poolIdx.length), 1)[0]!;
+      const ni = nameIdx.splice(Math.floor(rand() * nameIdx.length), 1)[0]!;
+      const entry = pool[pi]!;
+      const dayOffset = Math.floor(rand() * REVIEW_DATE_RANGE_DAYS);
+      const secondOffset = Math.floor(rand() * 86400);
+      const createdAt = new Date(
+        REVIEW_DATE_ANCHOR_MS - dayOffset * 86400000 + secondOffset * 1000,
+      ).toISOString();
+      rows.push({
+        productName: target.name,
+        customerEmail:
+          SEED_CUSTOMER_EMAILS[n % SEED_CUSTOMER_EMAILS.length]!,
+        authorName: REVIEW_AUTHOR_NAMES[ni]!,
+        rating: entry.rating,
+        comment: entry.comment,
+        createdAt,
+      });
+    }
+  }
+  return rows;
+}
 
 const SEED_CREATOR_NAMES = [
   "김아린 ARINKIM",
@@ -244,15 +422,16 @@ export async function runSeedInserts(
     { userId: admin.id, type: "settlement_paid", message: "이서연님 정산이 완료되었습니다." },
   ]);
 
-  const reviewRows = SEED_REVIEWS.map((r) => {
+  const reviewRows = generateSeedReviews().map((r) => {
     const product = products.find((p) => p.name === r.productName)!;
     const user = byEmail(r.customerEmail);
     return {
       productId: product.id,
       userId: user.id,
-      authorName: user.name,
+      authorName: r.authorName,
       rating: r.rating,
       comment: r.comment,
+      createdAt: new Date(r.createdAt),
     };
   });
   await tx.insert(reviewsTable).values(reviewRows);
@@ -379,15 +558,16 @@ export async function seedOrResync(
 
     // Non-destructive backfill: seed the demo purchase reviews on databases
     // that predate the reviews seed (e.g. production with real orders, where
-    // the destructive resync path is intentionally skipped). Each seed review
-    // targets exactly one product (oldest row wins if names ever collide) and
-    // is guarded by a per-row NOT EXISTS on (product, user, comment), so it is
-    // idempotent, self-heals partial states, and never duplicates or touches
+    // the destructive resync path is intentionally skipped). The review set is
+    // deterministically generated, each row targets exactly one product
+    // (oldest row wins if names ever collide) and is guarded by a per-row
+    // NOT EXISTS on (product, author, comment), so it is idempotent,
+    // self-heals partial states, and never duplicates or touches
     // user-written reviews.
-    for (const r of SEED_REVIEWS) {
+    for (const r of generateSeedReviews()) {
       await tx.execute(sql`
-        INSERT INTO reviews (product_id, user_id, author_name, rating, comment)
-        SELECT p.id, u.id, u.name, ${r.rating}, ${r.comment}
+        INSERT INTO reviews (product_id, user_id, author_name, rating, comment, created_at)
+        SELECT p.id, u.id, ${r.authorName}, ${r.rating}, ${r.comment}, ${r.createdAt}::timestamptz
         FROM (
           SELECT id FROM products
           WHERE name = ${r.productName}
@@ -398,7 +578,7 @@ export async function seedOrResync(
         WHERE NOT EXISTS (
           SELECT 1 FROM reviews rv
           WHERE rv.product_id = p.id
-            AND rv.user_id = u.id
+            AND rv.author_name = ${r.authorName}
             AND rv.comment = ${r.comment}
         )
       `);
