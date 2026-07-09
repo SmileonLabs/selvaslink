@@ -89,59 +89,59 @@ const PREMIUM_AUTHOR_NAMES = [
 ];
 
 const PREMIUM_REVIEW_POOL: { rating: number; comment: string }[] = [
-  { rating: 5, comment: "소재가 정말 고급스러워요. 백화점 명품관 퀄리티인데 가격은 훨씬 합리적입니다." },
+  { rating: 5, comment: "소재가 정말 고급스러워요. 백화점 명품관에서 보던 퀄리티인데 가격은 훨씬 합리적입니다. 처음 만져봤을 때 이 가격이 맞나 싶을 정도였고, 실제로 입어보니 라인 떨어지는 것부터 다르더라고요. 요즘 제일 아끼는 옷입니다." },
   { rating: 5, comment: "원단 촉감이 차원이 달라요. 입는 순간 좋은 옷이라는 게 느껴집니다." },
-  { rating: 5, comment: "여름에 입기 딱 좋아요. 통기성이 좋아서 한여름에도 쾌적합니다." },
-  { rating: 5, comment: "핏이 정말 우아하게 떨어져요. 몸매가 좋아 보인다는 말 많이 들었습니다." },
+  { rating: 5, comment: "여름에 입기 딱 좋아요. 통기성이 좋아서 한여름 출근길에도 쾌적하고, 에어컨 바람 아래에서도 춥지 않아서 하루 종일 편하게 입을 수 있습니다." },
+  { rating: 5, comment: "핏이 정말 우아하게 떨어져요. 몸매가 좋아 보인다는 말을 여러 번 들었어요. 어깨 라인이랑 허리 라인이 자연스럽게 잡혀서 따로 수선할 필요도 없었습니다." },
   { rating: 5, comment: "마감 하나하나가 꼼꼼해요. 안감 처리까지 완벽해서 감동했습니다." },
-  { rating: 5, comment: "휴가지에서 입으려고 샀는데 사진마다 인생샷 건졌어요." },
+  { rating: 5, comment: "휴가지에서 입으려고 샀는데 사진마다 인생샷 건졌어요. 바람에 살랑거리는 느낌이 사진에 그대로 담겨서 남편이 계속 찍어줬을 정도예요. 다음 여행에도 무조건 챙겨갈 옷입니다." },
   { rating: 5, comment: "고민하다 큰맘 먹고 샀는데 후회 없어요. 소장 가치 충분합니다." },
   { rating: 5, comment: "디테일이 남달라요. 단추 하나까지 고급스럽습니다." },
-  { rating: 5, comment: "실물이 사진보다 열 배는 예뻐요. 광택과 색감이 정말 고급집니다." },
-  { rating: 5, comment: "특별한 자리에 입고 갔는데 어디 브랜드냐고 다들 물어봤어요." },
+  { rating: 5, comment: "실물이 사진보다 열 배는 예뻐요. 광택과 색감이 정말 고급스럽습니다. 화면으로는 이 은은한 광이 다 안 담기는 것 같아요." },
+  { rating: 5, comment: "특별한 자리에 입고 갔는데 어디 브랜드냐고 다들 물어봤어요. 명품인 줄 알았다고 하셔서 어깨가 으쓱했습니다. 링크 공유해달라는 분만 세 분이었어요." },
   { rating: 5, comment: "옷이 태가 나요. 입기만 해도 격이 달라지는 느낌입니다." },
-  { rating: 5, comment: "바느질 상태가 정말 훌륭해요. 뜯어봐도 흠잡을 데가 없습니다." },
+  { rating: 5, comment: "바느질 상태가 정말 훌륭해요. 솔기며 밑단이며 꼼꼼히 뜯어봐도 흠잡을 데가 하나도 없습니다. 옷 좀 아는 친구가 보더니 이 가격이면 무조건 사라고 하더라고요." },
   { rating: 5, comment: "가볍고 시원한데 고급스러움은 그대로예요. 여름 필수템입니다." },
-  { rating: 5, comment: "결혼 전 상견례 때 입었는데 정말 잘 산 것 같아요." },
+  { rating: 5, comment: "결혼 전 상견례 때 입었는데 정말 잘 산 것 같아요. 단정하면서도 세련돼 보여서 어른들께 좋은 인상을 드린 것 같습니다." },
   { rating: 5, comment: "명품 부럽지 않은 퀄리티예요. 지인들에게 계속 추천하고 있습니다." },
   { rating: 5, comment: "색감이 정말 우아해요. 화면보다 실물이 훨씬 고급스럽습니다." },
-  { rating: 5, comment: "출장이 잦은데 구김도 덜하고 관리가 편해서 애용하고 있어요." },
+  { rating: 5, comment: "출장이 잦은 직업이라 옷 관리가 늘 고민인데, 이 옷은 캐리어에 넣었다 꺼내도 구김이 심하지 않아서 정말 애용하고 있어요. 호텔에서 하룻밤 걸어두면 웬만한 구김은 다 펴집니다. 출장룩으로 강력 추천해요." },
   { rating: 5, comment: "선물로 드렸는데 너무 좋아하셔서 저도 하나 더 샀습니다." },
   { rating: 5, comment: "라인이 정말 예쁘게 떨어져요. 디자이너 감각이 느껴지는 옷입니다." },
-  { rating: 5, comment: "몇 번을 입어도 형태가 그대로예요. 좋은 소재는 확실히 다르네요." },
+  { rating: 5, comment: "몇 번을 입고 세탁해도 형태가 처음 그대로예요. 좋은 소재는 확실히 다르네요. 싸구려 옷 여러 벌 사는 것보다 이런 옷 한 벌이 낫다는 걸 배웠습니다." },
   { rating: 5, comment: "해외여행 때 입으려고 샀는데 현지에서도 칭찬 많이 받았어요." },
-  { rating: 5, comment: "옷장에서 제일 아끼는 옷이 됐어요. 특별한 날마다 찾게 됩니다." },
+  { rating: 5, comment: "옷장에서 제일 아끼는 옷이 됐어요. 특별한 날마다 찾게 됩니다. 입을 때마다 기분이 좋아지는 옷은 오랜만이에요." },
   { rating: 5, comment: "촉감이 부드러워서 하루 종일 입어도 편안해요. 고급 소재의 힘입니다." },
-  { rating: 5, comment: "재질, 핏, 마감 뭐 하나 빠지는 게 없어요. 완벽한 쇼핑이었습니다." },
+  { rating: 5, comment: "재질, 핏, 마감 뭐 하나 빠지는 게 없어요. 완벽한 쇼핑이었습니다. 리뷰 잘 안 쓰는데 이건 써야 할 것 같아서 남깁니다." },
   { rating: 5, comment: "여름 휴가룩으로 최고예요. 시원하면서도 격식 있어 보입니다." },
   { rating: 5, comment: "입어보면 가격이 이해되는 옷이에요. 소재부터 다릅니다." },
-  { rating: 5, comment: "은은한 광택이 정말 고급스러워요. 조명 아래에서 더 예쁩니다." },
+  { rating: 5, comment: "은은한 광택이 정말 고급스러워요. 낮에는 차분해 보이고 조명 아래에서는 살짝 광이 돌아서 저녁 모임에도 잘 어울립니다. 하나로 두 가지 분위기를 낼 수 있어요." },
   { rating: 5, comment: "체형 커버가 잘 돼요. 편하면서도 정돈돼 보이는 실루엣입니다." },
-  { rating: 5, comment: "매년 여름마다 꺼내 입을 것 같아요. 유행 타지 않는 디자인이라 좋습니다." },
+  { rating: 5, comment: "매년 여름마다 꺼내 입을 것 같아요. 유행 타지 않는 클래식한 디자인이라 몇 년을 입어도 촌스러워질 걱정이 없습니다. 오래 두고 입을 옷을 찾으신다면 이만한 게 없어요." },
   { rating: 5, comment: "포장부터 고급스러웠어요. 더스트백까지 챙겨주셔서 감동했습니다." },
   { rating: 4, comment: "소재와 핏 모두 만족스러워요. 가격이 조금 있지만 그만한 값을 합니다." },
   { rating: 4, comment: "고급스러운 건 확실해요. 배송이 이틀 늦은 것만 아쉬웠습니다." },
-  { rating: 4, comment: "퀄리티는 훌륭해요. 사이즈가 살짝 크게 나온 것 같으니 참고하세요." },
+  { rating: 4, comment: "퀄리티는 정말 훌륭해요. 다만 사이즈가 살짝 크게 나온 것 같습니다. 평소 M 입는데 어깨가 조금 남아서 고민하다가 그냥 입기로 했어요. 정사이즈 딱 맞게 입고 싶으신 분들은 한 치수 아래도 고려해보세요." },
   { rating: 4, comment: "실물 색감이 화면과 조금 달라요. 그래도 실물이 더 고급스러워서 만족합니다." },
   { rating: 4, comment: "여름에 시원하게 입기 좋아요. 관리가 살짝 까다로운 건 감안하세요." },
-  { rating: 4, comment: "핏이 예쁘고 소재도 좋아요. 세탁은 꼭 드라이클리닝 하셔야 합니다." },
+  { rating: 4, comment: "핏이 예쁘고 소재도 좋아요. 다만 세탁은 꼭 드라이클리닝 하셔야 합니다. 멋모르고 물세탁할 뻔했는데 케어라벨 꼭 확인하세요." },
   { rating: 4, comment: "가격대가 있지만 그만큼 오래 입을 수 있는 옷이에요. 만족합니다." },
   { rating: 4, comment: "디테일이 섬세하고 마감이 좋아요. 한 치수 작게 입어도 될 것 같아요." },
-  { rating: 4, comment: "출퇴근룩으로 손색없어요. 구김만 조금 신경 쓰면 완벽합니다." },
+  { rating: 4, comment: "출퇴근룩으로 손색없어요. 아침에 입고 나가면 퇴근까지 단정함이 유지됩니다. 구김만 조금 신경 쓰면 완벽해요." },
   { rating: 4, comment: "전체적으로 훌륭해요. 부속 여분이 없는 점만 아쉽습니다." },
-  { rating: 4, comment: "선물용으로 좋아요. 받는 분이 소재 좋다고 바로 알아보시더라고요." },
+  { rating: 4, comment: "선물용으로 좋아요. 받는 분이 소재 좋다고 바로 알아보시더라고요. 포장도 선물하기 좋게 와서 따로 포장할 필요가 없었습니다." },
   { rating: 4, comment: "여행 가서 잘 입었어요. 가볍고 부피도 작아서 캐리어에 넣기 좋습니다." },
   { rating: 4, comment: "고급 소재답게 착용감이 좋아요. 재구매 의사 있습니다." },
-  { rating: 4, comment: "클래식한 디자인이라 오래 입을 수 있을 것 같아요. 값어치합니다." },
+  { rating: 4, comment: "클래식한 디자인이라 오래 입을 수 있을 것 같아요. 유행 안 타는 옷에 투자한다고 생각하면 충분히 값어치합니다." },
   { rating: 4, comment: "품질 좋고 핏도 예뻐요. 색상 옵션이 더 다양해지면 좋겠어요." },
   { rating: 4, comment: "손이 자주 가는 옷이에요. 여름 내내 잘 입을 것 같습니다." },
-  { rating: 4, comment: "원단이 확실히 달라요. 다른 색상도 나오면 또 구매하고 싶어요." },
+  { rating: 4, comment: "원단이 확실히 달라요. 세탁 후에도 촉감이 그대로라 놀랐습니다. 다른 색상도 나오면 또 구매하고 싶어요." },
   { rating: 4, comment: "격식 있는 자리에 입기 좋아요. 편안함까지 갖춰서 만족스럽습니다." },
-  { rating: 4, comment: "질 좋은 여름 옷 찾기 힘든데 드디어 찾았어요. 추천합니다." },
+  { rating: 4, comment: "질 좋은 여름 옷 찾기가 생각보다 힘든데 드디어 찾았어요. 시원한 옷은 싸 보이기 쉽고 고급스러운 옷은 덥기 마련인데 이 옷은 둘 다 잡았습니다. 추천해요." },
   { rating: 4, comment: "브랜드 제품 못지않은 완성도예요. 아는 사람만 아는 명품 느낌입니다." },
-  { rating: 3, comment: "품질은 좋은데 가격을 생각하면 기대치가 높아져서인지 조금 아쉬워요." },
+  { rating: 3, comment: "품질은 좋은데 가격을 생각하면 기대치가 높아져서인지 조금 아쉬워요. 나쁜 옷은 절대 아니지만 이 가격대라면 완벽하길 바라게 되잖아요. 소재는 확실히 좋으니 핏만 취향에 맞으면 만족하실 거예요." },
   { rating: 3, comment: "소재는 확실히 고급인데 제 체형에는 핏이 살짝 아쉽네요." },
-  { rating: 3, comment: "예쁘긴 한데 관리가 까다로워요. 편하게 막 입을 옷은 아닙니다." },
+  { rating: 3, comment: "예쁘긴 한데 관리가 까다로워요. 드라이클리닝 필수에 보관도 신경 써야 해서 편하게 막 입을 옷은 아닙니다. 특별한 날용으로 생각하시면 좋아요." },
   { rating: 3, comment: "나쁘지 않아요. 다만 이 가격대면 선택지가 많아서 고민은 해보세요." },
   { rating: 3, comment: "무난하게 잘 입고 있어요. 기대가 컸던 만큼 감동까지는 아니었습니다." },
 ];
@@ -155,83 +155,83 @@ const REVIEW_AUTHOR_NAMES = [
 ];
 
 const GENERIC_REVIEW_POOL: { rating: number; comment: string }[] = [
-  { rating: 5, comment: "배송도 빠르고 포장도 꼼꼼했어요. 제품 상태 아주 좋습니다." },
+  { rating: 5, comment: "배송도 빠르고 포장도 꼼꼼했어요. 주문 다음 날 바로 도착해서 놀랐고, 뽁뽁이로 겹겹이 싸여 있어서 제품 상태도 아주 좋았습니다. 판매자분이 신경 쓰신 게 느껴지는 포장이었어요." },
   { rating: 5, comment: "기대 이상이에요. 주변에도 추천했습니다." },
   { rating: 5, comment: "사진이랑 똑같아요. 믿고 구매하셔도 됩니다." },
-  { rating: 5, comment: "선물용으로 샀는데 받으신 분이 정말 좋아하셨어요." },
+  { rating: 5, comment: "선물용으로 샀는데 받으신 분이 정말 좋아하셨어요. 어디서 샀냐고 물어보셔서 링크까지 보내드렸습니다. 선물 고민되시는 분들께 추천해요." },
   { rating: 5, comment: "재구매입니다. 처음 써보고 만족해서 또 샀어요." },
-  { rating: 5, comment: "품질 대비 가격이 정말 착해요. 강력 추천합니다." },
+  { rating: 5, comment: "품질 대비 가격이 정말 착해요. 사기 전에 비슷한 제품들 가격 비교를 꽤 했는데 이만한 게 없었습니다. 강력 추천합니다." },
   { rating: 5, comment: "고민 많이 했는데 사길 잘했어요. 대만족입니다." },
-  { rating: 5, comment: "마감이 깔끔하고 디테일이 좋아요. 오래 쓸 것 같습니다." },
-  { rating: 5, comment: "세 번째 구매예요. 늘 한결같은 품질이라 믿고 삽니다." },
+  { rating: 5, comment: "마감이 깔끔하고 디테일이 좋아요. 구석구석 살펴봐도 허술한 부분이 없어서 오래 쓸 수 있을 것 같습니다." },
+  { rating: 5, comment: "세 번째 구매예요. 늘 한결같은 품질이라 믿고 삽니다. 처음엔 반신반의로 샀는데 이제는 지인들 선물까지 여기서 해결하고 있어요." },
   { rating: 5, comment: "리뷰 보고 샀는데 후기가 괜히 좋은 게 아니었네요." },
   { rating: 4, comment: "전반적으로 만족합니다. 배송이 하루 늦은 것만 빼면 좋아요." },
-  { rating: 4, comment: "가성비 좋아요. 이 가격에 이 정도면 충분합니다." },
+  { rating: 4, comment: "가성비 좋아요. 이 가격에 이 정도 품질이면 충분하고도 남습니다. 비싼 제품이랑 비교해도 크게 밀리지 않는 것 같아요." },
   { rating: 4, comment: "품질은 좋은데 포장이 조금 아쉬웠어요. 제품 자체는 만족합니다." },
-  { rating: 4, comment: "실물이 사진보다 조금 다르긴 한데 전체적으로 만족스러워요." },
+  { rating: 4, comment: "실물이 사진보다 조금 다르긴 한데 전체적으로 만족스러워요. 색감이 화면보다 살짝 진한 편이니 참고하세요." },
   { rating: 4, comment: "무난하게 잘 쓰고 있어요. 재구매 의사 있습니다." },
   { rating: 4, comment: "생각보다 괜찮네요. 지인 추천으로 샀는데 만족합니다." },
-  { rating: 4, comment: "배송이 빨라서 좋았어요. 품질도 준수합니다." },
+  { rating: 4, comment: "배송이 빨라서 좋았어요. 급하게 필요했는데 이틀 만에 와서 살았습니다. 품질도 준수해요." },
   { rating: 4, comment: "딱 설명대로예요. 과장 없이 정직한 제품입니다." },
-  { rating: 3, comment: "쓸만해요. 특별히 좋지도 나쁘지도 않은 평범한 제품입니다." },
+  { rating: 3, comment: "쓸만해요. 특별히 좋지도 나쁘지도 않은 평범한 제품입니다. 가격만큼의 역할은 하니까 큰 기대 없이 사시면 무난할 거예요." },
   { rating: 3, comment: "가격 생각하면 나쁘지 않아요. 큰 기대는 안 하는 게 좋아요." },
   { rating: 3, comment: "보통이에요. 급하게 필요해서 샀는데 그럭저럭 만족합니다." },
 ];
 
 const CATEGORY_REVIEW_POOL: Record<string, { rating: number; comment: string }[]> = {
   "식품/건강": [
-    { rating: 5, comment: "맛이 깔끔하고 먹기 편해요. 꾸준히 챙겨 먹고 있습니다." },
+    { rating: 5, comment: "맛이 깔끔하고 먹기 편해요. 아침마다 챙겨 먹은 지 한 달쯤 됐는데 습관 들이기 좋은 제품입니다. 계속 꾸준히 먹으려고요." },
     { rating: 5, comment: "매일 챙겨 먹기 부담 없어서 좋아요. 효과도 조금씩 느껴집니다." },
     { rating: 5, comment: "가족들이랑 같이 먹으려고 추가 주문했어요." },
-    { rating: 4, comment: "맛은 좋은데 양이 조금 아쉬워요. 그래도 재구매 예정입니다." },
+    { rating: 4, comment: "맛은 좋은데 양이 조금 아쉬워요. 하루 권장량 먹다 보면 금방 없어지더라고요. 그래도 품질이 좋아서 재구매 예정입니다." },
     { rating: 4, comment: "휴대하기 편해서 회사에서도 챙겨 먹기 좋아요." },
     { rating: 5, comment: "유통기한도 넉넉하고 포장 상태 완벽했습니다." },
     { rating: 4, comment: "향이 은은하고 부담스럽지 않아요. 매일 먹기 좋습니다." },
-    { rating: 3, comment: "맛은 무난한데 아직 효과는 잘 모르겠어요. 꾸준히 먹어보려고요." },
+    { rating: 3, comment: "맛은 무난한데 아직 효과는 잘 모르겠어요. 이런 건 원래 꾸준히 먹어야 한다니까 한 통은 다 먹어보고 판단하려고요." },
     { rating: 5, comment: "부모님 드리려고 샀는데 맛있다고 하셔서 또 주문했어요." },
   ],
   "육아": [
-    { rating: 5, comment: "아이가 잘 받아들여서 다행이에요. 엄마들 사이에서 입소문 난 이유가 있네요." },
+    { rating: 5, comment: "아이가 잘 받아들여서 다행이에요. 까다로운 편이라 걱정했는데 첫날부터 거부감 없이 잘 적응했습니다. 엄마들 사이에서 입소문 난 이유가 있네요." },
     { rating: 5, comment: "아기한테 쓰는 거라 꼼꼼히 알아보고 샀는데 믿을 만해요." },
     { rating: 5, comment: "둘째 때도 쓰려고 하나 더 구매했습니다." },
     { rating: 4, comment: "아이가 좋아해요. 가격이 조금만 더 저렴하면 좋겠어요." },
-    { rating: 5, comment: "선물 받고 너무 좋아서 저도 하나 더 샀어요. 육아 필수템입니다." },
-    { rating: 4, comment: "품질이 안심되는 제품이에요. 조리원 동기들한테도 추천했어요." },
+    { rating: 5, comment: "선물 받고 너무 좋아서 저도 하나 더 샀어요. 처음엔 이런 게 왜 필요하나 싶었는데 써보니 없으면 안 되는 육아 필수템입니다." },
+    { rating: 4, comment: "품질이 안심되는 제품이에요. 성분이랑 인증 다 확인하고 샀는데 믿고 쓸 수 있어서 조리원 동기들한테도 추천했어요." },
     { rating: 5, comment: "아기 피부에 자극 없이 잘 쓰고 있어요. 순한 제품 찾으신다면 추천해요." },
     { rating: 3, comment: "무난해요. 아이마다 다를 수 있으니 참고하세요." },
     { rating: 5, comment: "출산 선물로 최고예요. 실용적이라 받는 분마다 좋아하세요." },
   ],
   "운동/헬스": [
-    { rating: 5, comment: "홈트 시작하면서 샀는데 운동할 맛 나요. 매일 쓰고 있습니다." },
+    { rating: 5, comment: "홈트 시작하면서 샀는데 운동할 맛 나요. 퇴근하고 유튜브 틀어놓고 매일 쓰고 있습니다. 장비가 좋으니까 확실히 운동을 미루지 않게 되네요." },
     { rating: 5, comment: "내구성이 좋아서 험하게 써도 끄떡없어요." },
     { rating: 4, comment: "초보자가 쓰기 딱 좋아요. 설명서도 친절합니다." },
     { rating: 5, comment: "운동 자극이 확실히 달라요. 진작 살 걸 그랬습니다." },
-    { rating: 4, comment: "부피가 크지 않아서 원룸에서도 부담 없이 쓸 수 있어요." },
+    { rating: 4, comment: "부피가 크지 않아서 원룸에서도 부담 없이 쓸 수 있어요. 쓰고 나서 침대 밑에 쏙 들어가는 사이즈라 보관 걱정도 없습니다." },
     { rating: 5, comment: "헬스장 안 가고 집에서 운동하기 딱이에요. 강추합니다." },
     { rating: 4, comment: "마감이 튼튼하고 그립감이 좋아요. 운동할 때 안정적입니다." },
-    { rating: 3, comment: "무난한 제품이에요. 고급 장비 기대하시면 아쉬울 수 있어요." },
+    { rating: 3, comment: "무난한 제품이에요. 홈트 입문용으로는 충분한데 고급 장비 기대하시면 아쉬울 수 있어요. 가격 생각하면 적당한 수준입니다." },
     { rating: 5, comment: "매일 30분씩 쓰고 있는데 운동 습관 만드는 데 큰 도움이 됐어요." },
   ],
   "의류": [
-    { rating: 5, comment: "핏이 정말 예뻐요. 색깔도 화면과 거의 똑같습니다." },
+    { rating: 5, comment: "핏이 정말 예뻐요. 색깔도 화면과 거의 똑같습니다. 모델 착용샷 보고 반신반의했는데 제가 입어도 그 느낌이 나서 놀랐어요." },
     { rating: 5, comment: "원단이 탄탄하고 마감이 깔끔해요. 이 가격에 이 퀄리티 놀랍습니다." },
     { rating: 4, comment: "사이즈 정사이즈예요. 평소 입는 사이즈로 주문하시면 됩니다." },
-    { rating: 5, comment: "매일 손이 가는 옷이에요. 색상별로 하나씩 더 사고 싶어요." },
-    { rating: 4, comment: "세탁 후에도 형태가 잘 유지돼요. 관리하기 편한 옷입니다." },
+    { rating: 5, comment: "매일 손이 가는 옷이에요. 옷장에 옷은 많은데 결국 이것만 입게 되네요. 색상별로 하나씩 더 사고 싶어요." },
+    { rating: 4, comment: "세탁 후에도 형태가 잘 유지돼요. 몇 번을 돌려도 목 늘어남이나 보풀이 없어서 관리하기 편한 옷입니다." },
     { rating: 5, comment: "데일리로 입기 딱 좋아요. 어디에나 잘 어울립니다." },
     { rating: 4, comment: "촉감이 부드럽고 착용감이 편해요. 하루 종일 입어도 불편함이 없어요." },
-    { rating: 3, comment: "디자인은 마음에 드는데 원단이 생각보다 얇아요." },
+    { rating: 3, comment: "디자인은 마음에 드는데 원단이 생각보다 얇아요. 한여름용이라고 생각하면 괜찮은데 간절기까지 입기엔 무리일 것 같습니다." },
     { rating: 5, comment: "친구가 어디서 샀냐고 물어봐서 링크 공유했어요. 만족스러운 쇼핑!" },
   ],
   "인테리어": [
-    { rating: 5, comment: "집 분위기가 확 달라졌어요. 손님들이 다 어디서 샀냐고 물어봐요." },
+    { rating: 5, comment: "집 분위기가 확 달라졌어요. 이거 하나 놨을 뿐인데 거실이 카페처럼 변했습니다. 손님들이 다 어디서 샀냐고 물어봐요." },
     { rating: 5, comment: "사진보다 실물이 더 예뻐요. 배치하자마자 만족했습니다." },
     { rating: 4, comment: "퀄리티 대비 가격이 합리적이에요. 인테리어 소품으로 추천합니다." },
     { rating: 5, comment: "선물용으로도 좋을 것 같아요. 포장도 고급스럽습니다." },
-    { rating: 4, comment: "어떤 인테리어에도 잘 어울리는 무난하고 예쁜 디자인이에요." },
+    { rating: 4, comment: "어떤 인테리어에도 잘 어울리는 무난하고 예쁜 디자인이에요. 저희 집은 우드톤인데 튀지 않고 자연스럽게 녹아들어서 만족합니다." },
     { rating: 5, comment: "집들이 선물로 샀다가 저도 하나 더 주문했어요." },
-    { rating: 4, comment: "마감이 깔끔하고 조립도 간단했어요. 설명서대로 하면 금방입니다." },
-    { rating: 3, comment: "예쁘긴 한데 크기가 생각보다 작아요. 사이즈 확인하고 구매하세요." },
+    { rating: 4, comment: "마감이 깔끔하고 조립도 간단했어요. 여자 혼자서도 10분이면 충분합니다. 설명서대로 하면 금방이에요." },
+    { rating: 3, comment: "예쁘긴 한데 크기가 생각보다 작아요. 상세페이지 치수를 제가 제대로 안 본 탓이긴 하지만, 구매 전에 꼭 사이즈 확인하고 주문하세요." },
     { rating: 5, comment: "자취방 분위기 내기에 최고예요. 가성비 인테리어템입니다." },
   ],
 };
@@ -598,7 +598,27 @@ async function isInSyncWithSeed(tx: SeedTx): Promise<boolean> {
 }
 
 async function backfillSeedReviews(tx: SeedTx): Promise<void> {
+  // Seed author names are sampled without replacement per product, so
+  // (product_id, author_name, seed user_id) uniquely identifies a seed review.
+  // Update-then-insert keeps the backfill idempotent AND lets edited pool
+  // comments/ratings propagate to existing rows on both dev and prod.
   for (const r of generateSeedReviews()) {
+    await tx.execute(sql`
+      UPDATE reviews rv
+      SET comment = ${r.comment}, rating = ${r.rating}
+      FROM (
+        SELECT id FROM products
+        WHERE name = ${r.productName}
+        ORDER BY created_at ASC, id ASC
+        LIMIT 1
+      ) p, users u
+      WHERE u.email = ${r.customerEmail}
+        AND rv.product_id = p.id
+        AND rv.user_id = u.id
+        AND rv.author_name = ${r.authorName}
+        AND rv.created_at = ${r.createdAt}::timestamptz
+        AND (rv.comment IS DISTINCT FROM ${r.comment} OR rv.rating IS DISTINCT FROM ${r.rating})
+    `);
     await tx.execute(sql`
       INSERT INTO reviews (product_id, user_id, author_name, rating, comment, created_at)
       SELECT p.id, u.id, ${r.authorName}, ${r.rating}, ${r.comment}, ${r.createdAt}::timestamptz
@@ -612,8 +632,9 @@ async function backfillSeedReviews(tx: SeedTx): Promise<void> {
       WHERE NOT EXISTS (
         SELECT 1 FROM reviews rv
         WHERE rv.product_id = p.id
+          AND rv.user_id = u.id
           AND rv.author_name = ${r.authorName}
-          AND rv.comment = ${r.comment}
+          AND rv.created_at = ${r.createdAt}::timestamptz
       )
     `);
   }
@@ -686,10 +707,11 @@ export async function seedOrResync(
     // that predate the reviews seed (e.g. production with real orders, where
     // the destructive resync path is intentionally skipped). The review set is
     // deterministically generated, each row targets exactly one product
-    // (oldest row wins if names ever collide) and is guarded by a per-row
-    // NOT EXISTS on (product, author, comment), so it is idempotent,
-    // self-heals partial states, and never duplicates or touches
-    // user-written reviews.
+    // (oldest row wins if names ever collide) and is keyed per-row on
+    // (product, seed user, author, deterministic created_at) — update in
+    // place when pool text changes, insert when missing — so it is
+    // idempotent, self-heals partial states, and never duplicates or
+    // touches user-written reviews.
     await backfillSeedReviews(tx);
 
     const existing = await tx
