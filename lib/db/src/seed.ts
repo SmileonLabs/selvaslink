@@ -360,6 +360,23 @@ export async function seedOrResync(
         AND (images IS NULL OR cardinality(images) = 0)
     `);
 
+    // Non-destructive backfill: ensure the demo customer accounts exist on
+    // databases seeded before customers were added to the seed (e.g. an
+    // in-sync production DB, where the product-set check short-circuits
+    // before any additive user sync). Insert-if-missing by unique email only.
+    const seedCustomers = [
+      { name: "김소연", email: "customer@sellink.io" },
+      { name: "이준호", email: "customer2@sellink.io" },
+      { name: "박서윤", email: "customer3@sellink.io" },
+    ];
+    for (const c of seedCustomers) {
+      await tx.execute(sql`
+        INSERT INTO users (name, email, password_hash, role, status)
+        VALUES (${c.name}, ${c.email}, ${passwordHash}, 'customer', 'active')
+        ON CONFLICT (email) DO NOTHING
+      `);
+    }
+
     // Non-destructive backfill: seed the demo purchase reviews on databases
     // that predate the reviews seed (e.g. production with real orders, where
     // the destructive resync path is intentionally skipped). Each seed review
