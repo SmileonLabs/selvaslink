@@ -33,9 +33,19 @@ const SEED_PRODUCT_NAMES = [
   "데코하우스 코튼 니트 쿠션 커버",
   "데코하우스 우드 리드 디퓨저",
   "데코하우스 미니멀 우드 벽시계",
+  "데일리모드 프리미엄 실크 블라우스",
+  "데일리모드 이탤리언 린넨 수트 자켓",
+  "데일리모드 실크 슬립 드레스",
+  "데일리모드 프렌치 린넨 와이드 슬랙스",
+  "데일리모드 수피마 코튼 니트 폴로",
+  "데일리모드 홀리데이 맥시 원피스",
+  "데일리모드 시어서커 셋업 수트",
+  "데일리모드 캐시미어 블렌드 썸머 니트",
+  "데일리모드 테일러드 린넨 트라우저",
+  "데일리모드 리미티드 실크 트렌치 코트",
 ];
 
-const SEED_REVIEW_TARGETS: { name: string; category: string }[] = [
+const SEED_REVIEW_TARGETS: { name: string; category: string; tier?: "premium" }[] = [
   { name: "글로우핏 콜라겐 젤리", category: "식품/건강" },
   { name: "맘케어 유아 영양제 세트", category: "육아" },
   { name: "홈핏 접이식 요가매트", category: "운동/헬스" },
@@ -53,6 +63,87 @@ const SEED_REVIEW_TARGETS: { name: string; category: string }[] = [
   { name: "데코하우스 코튼 니트 쿠션 커버", category: "인테리어" },
   { name: "데코하우스 우드 리드 디퓨저", category: "인테리어" },
   { name: "데코하우스 미니멀 우드 벽시계", category: "인테리어" },
+  { name: "데일리모드 프리미엄 실크 블라우스", category: "의류", tier: "premium" },
+  { name: "데일리모드 이탤리언 린넨 수트 자켓", category: "의류", tier: "premium" },
+  { name: "데일리모드 실크 슬립 드레스", category: "의류", tier: "premium" },
+  { name: "데일리모드 프렌치 린넨 와이드 슬랙스", category: "의류", tier: "premium" },
+  { name: "데일리모드 수피마 코튼 니트 폴로", category: "의류", tier: "premium" },
+  { name: "데일리모드 홀리데이 맥시 원피스", category: "의류", tier: "premium" },
+  { name: "데일리모드 시어서커 셋업 수트", category: "의류", tier: "premium" },
+  { name: "데일리모드 캐시미어 블렌드 썸머 니트", category: "의류", tier: "premium" },
+  { name: "데일리모드 테일러드 린넨 트라우저", category: "의류", tier: "premium" },
+  { name: "데일리모드 리미티드 실크 트렌치 코트", category: "의류", tier: "premium" },
+];
+
+// Separate pools for premium targets: the base pools/name array must stay
+// untouched, otherwise the deterministic PRNG sampling for existing products
+// would shift and the NOT EXISTS backfill would insert a second review set.
+const PREMIUM_AUTHOR_NAMES = [
+  "서지현", "김도영", "이하람", "박준영", "최서아", "정민규", "한예슬", "오지환",
+  "윤소민", "임재현", "강수진", "송지안", "황민서", "조하늘", "배준서", "문소라",
+  "양재민", "허윤아", "남기태", "권보람", "백지훈", "안세영", "유하진", "홍민아",
+  "전상우", "고은채", "심재윤", "노아름", "하동현", "구예진", "성진우", "차수민",
+  "표하은", "석지원", "명태호", "위아라", "국지훈", "제소연", "탁하늘", "피도윤",
+  "손예림", "곽민준", "엄지수", "추성민", "변하윤", "설도영", "마세린", "길현우",
+  "연지호", "봉수아", "감태윤", "옥서진", "빈하율", "선우진", "동예은",
+];
+
+const PREMIUM_REVIEW_POOL: { rating: number; comment: string }[] = [
+  { rating: 5, comment: "소재가 정말 고급스러워요. 백화점 명품관 퀄리티인데 가격은 훨씬 합리적입니다." },
+  { rating: 5, comment: "원단 촉감이 차원이 달라요. 입는 순간 좋은 옷이라는 게 느껴집니다." },
+  { rating: 5, comment: "여름에 입기 딱 좋아요. 통기성이 좋아서 한여름에도 쾌적합니다." },
+  { rating: 5, comment: "핏이 정말 우아하게 떨어져요. 몸매가 좋아 보인다는 말 많이 들었습니다." },
+  { rating: 5, comment: "마감 하나하나가 꼼꼼해요. 안감 처리까지 완벽해서 감동했습니다." },
+  { rating: 5, comment: "휴가지에서 입으려고 샀는데 사진마다 인생샷 건졌어요." },
+  { rating: 5, comment: "고민하다 큰맘 먹고 샀는데 후회 없어요. 소장 가치 충분합니다." },
+  { rating: 5, comment: "디테일이 남달라요. 단추 하나까지 고급스럽습니다." },
+  { rating: 5, comment: "실물이 사진보다 열 배는 예뻐요. 광택과 색감이 정말 고급집니다." },
+  { rating: 5, comment: "특별한 자리에 입고 갔는데 어디 브랜드냐고 다들 물어봤어요." },
+  { rating: 5, comment: "옷이 태가 나요. 입기만 해도 격이 달라지는 느낌입니다." },
+  { rating: 5, comment: "바느질 상태가 정말 훌륭해요. 뜯어봐도 흠잡을 데가 없습니다." },
+  { rating: 5, comment: "가볍고 시원한데 고급스러움은 그대로예요. 여름 필수템입니다." },
+  { rating: 5, comment: "결혼 전 상견례 때 입었는데 정말 잘 산 것 같아요." },
+  { rating: 5, comment: "명품 부럽지 않은 퀄리티예요. 지인들에게 계속 추천하고 있습니다." },
+  { rating: 5, comment: "색감이 정말 우아해요. 화면보다 실물이 훨씬 고급스럽습니다." },
+  { rating: 5, comment: "출장이 잦은데 구김도 덜하고 관리가 편해서 애용하고 있어요." },
+  { rating: 5, comment: "선물로 드렸는데 너무 좋아하셔서 저도 하나 더 샀습니다." },
+  { rating: 5, comment: "라인이 정말 예쁘게 떨어져요. 디자이너 감각이 느껴지는 옷입니다." },
+  { rating: 5, comment: "몇 번을 입어도 형태가 그대로예요. 좋은 소재는 확실히 다르네요." },
+  { rating: 5, comment: "해외여행 때 입으려고 샀는데 현지에서도 칭찬 많이 받았어요." },
+  { rating: 5, comment: "옷장에서 제일 아끼는 옷이 됐어요. 특별한 날마다 찾게 됩니다." },
+  { rating: 5, comment: "촉감이 부드러워서 하루 종일 입어도 편안해요. 고급 소재의 힘입니다." },
+  { rating: 5, comment: "재질, 핏, 마감 뭐 하나 빠지는 게 없어요. 완벽한 쇼핑이었습니다." },
+  { rating: 5, comment: "여름 휴가룩으로 최고예요. 시원하면서도 격식 있어 보입니다." },
+  { rating: 5, comment: "입어보면 가격이 이해되는 옷이에요. 소재부터 다릅니다." },
+  { rating: 5, comment: "은은한 광택이 정말 고급스러워요. 조명 아래에서 더 예쁩니다." },
+  { rating: 5, comment: "체형 커버가 잘 돼요. 편하면서도 정돈돼 보이는 실루엣입니다." },
+  { rating: 5, comment: "매년 여름마다 꺼내 입을 것 같아요. 유행 타지 않는 디자인이라 좋습니다." },
+  { rating: 5, comment: "포장부터 고급스러웠어요. 더스트백까지 챙겨주셔서 감동했습니다." },
+  { rating: 4, comment: "소재와 핏 모두 만족스러워요. 가격이 조금 있지만 그만한 값을 합니다." },
+  { rating: 4, comment: "고급스러운 건 확실해요. 배송이 이틀 늦은 것만 아쉬웠습니다." },
+  { rating: 4, comment: "퀄리티는 훌륭해요. 사이즈가 살짝 크게 나온 것 같으니 참고하세요." },
+  { rating: 4, comment: "실물 색감이 화면과 조금 달라요. 그래도 실물이 더 고급스러워서 만족합니다." },
+  { rating: 4, comment: "여름에 시원하게 입기 좋아요. 관리가 살짝 까다로운 건 감안하세요." },
+  { rating: 4, comment: "핏이 예쁘고 소재도 좋아요. 세탁은 꼭 드라이클리닝 하셔야 합니다." },
+  { rating: 4, comment: "가격대가 있지만 그만큼 오래 입을 수 있는 옷이에요. 만족합니다." },
+  { rating: 4, comment: "디테일이 섬세하고 마감이 좋아요. 한 치수 작게 입어도 될 것 같아요." },
+  { rating: 4, comment: "출퇴근룩으로 손색없어요. 구김만 조금 신경 쓰면 완벽합니다." },
+  { rating: 4, comment: "전체적으로 훌륭해요. 부속 여분이 없는 점만 아쉽습니다." },
+  { rating: 4, comment: "선물용으로 좋아요. 받는 분이 소재 좋다고 바로 알아보시더라고요." },
+  { rating: 4, comment: "여행 가서 잘 입었어요. 가볍고 부피도 작아서 캐리어에 넣기 좋습니다." },
+  { rating: 4, comment: "고급 소재답게 착용감이 좋아요. 재구매 의사 있습니다." },
+  { rating: 4, comment: "클래식한 디자인이라 오래 입을 수 있을 것 같아요. 값어치합니다." },
+  { rating: 4, comment: "품질 좋고 핏도 예뻐요. 색상 옵션이 더 다양해지면 좋겠어요." },
+  { rating: 4, comment: "손이 자주 가는 옷이에요. 여름 내내 잘 입을 것 같습니다." },
+  { rating: 4, comment: "원단이 확실히 달라요. 다른 색상도 나오면 또 구매하고 싶어요." },
+  { rating: 4, comment: "격식 있는 자리에 입기 좋아요. 편안함까지 갖춰서 만족스럽습니다." },
+  { rating: 4, comment: "질 좋은 여름 옷 찾기 힘든데 드디어 찾았어요. 추천합니다." },
+  { rating: 4, comment: "브랜드 제품 못지않은 완성도예요. 아는 사람만 아는 명품 느낌입니다." },
+  { rating: 3, comment: "품질은 좋은데 가격을 생각하면 기대치가 높아져서인지 조금 아쉬워요." },
+  { rating: 3, comment: "소재는 확실히 고급인데 제 체형에는 핏이 살짝 아쉽네요." },
+  { rating: 3, comment: "예쁘긴 한데 관리가 까다로워요. 편하게 막 입을 옷은 아닙니다." },
+  { rating: 3, comment: "나쁘지 않아요. 다만 이 가격대면 선택지가 많아서 고민은 해보세요." },
+  { rating: 3, comment: "무난하게 잘 입고 있어요. 기대가 컸던 만큼 감동까지는 아니었습니다." },
 ];
 
 const REVIEW_AUTHOR_NAMES = [
@@ -192,15 +283,18 @@ export function generateSeedReviews(): SeedReviewRow[] {
   const rows: SeedReviewRow[] = [];
   for (const target of SEED_REVIEW_TARGETS) {
     const rand = mulberry32(hashString(target.name));
-    const count = 10 + Math.floor(rand() * 21); // 10..30
-    const pool = [
-      ...(CATEGORY_REVIEW_POOL[target.category] ?? []),
-      ...GENERIC_REVIEW_POOL,
-    ];
+    const premium = target.tier === "premium";
+    const count = premium
+      ? 20 + Math.floor(rand() * 31) // 20..50
+      : 10 + Math.floor(rand() * 21); // 10..30
+    const pool = premium
+      ? PREMIUM_REVIEW_POOL
+      : [...(CATEGORY_REVIEW_POOL[target.category] ?? []), ...GENERIC_REVIEW_POOL];
+    const authorNames = premium ? PREMIUM_AUTHOR_NAMES : REVIEW_AUTHOR_NAMES;
     // Sample comments and author names without replacement so every
     // (product, author, comment) row is unique.
     const poolIdx = pool.map((_, i) => i);
-    const nameIdx = REVIEW_AUTHOR_NAMES.map((_, i) => i);
+    const nameIdx = authorNames.map((_, i) => i);
     for (let n = 0; n < count && poolIdx.length > 0 && nameIdx.length > 0; n++) {
       const pi = poolIdx.splice(Math.floor(rand() * poolIdx.length), 1)[0]!;
       const ni = nameIdx.splice(Math.floor(rand() * nameIdx.length), 1)[0]!;
@@ -214,7 +308,7 @@ export function generateSeedReviews(): SeedReviewRow[] {
         productName: target.name,
         customerEmail:
           SEED_CUSTOMER_EMAILS[n % SEED_CUSTOMER_EMAILS.length]!,
-        authorName: REVIEW_AUTHOR_NAMES[ni]!,
+        authorName: authorNames[ni]!,
         rating: entry.rating,
         comment: entry.comment,
         createdAt,
@@ -368,6 +462,16 @@ export async function runSeedInserts(
       { brandId: brand6.id, name: "데코하우스 코튼 니트 쿠션 커버", imageUrl: "/shop/products/knit-cushion.png", category: "인테리어", price: "22000", commissionRate: "14", description: "도톰한 짜임이 포근한 코튼 니트 쿠션 커버입니다. 부드러운 감촉의 면 혼방 소재로 사계절 사용이 가능하며, 차분한 베이지 톤이 소파와 침대를 한층 아늑하게 만들어줍니다. 지퍼형으로 커버만 분리해 세탁할 수 있습니다.", targetCustomer: "포근한 홈 무드를 원하는 분", sellingPoints: ["도톰한 니트 짜임", "면 혼방 소재", "지퍼형 분리 세탁", "차분한 베이지 톤"], caution: "쿠션 솜은 포함되지 않은 커버 단품입니다. 단독 찬물 세탁을 권장합니다.", stockStatus: "low_stock", status: "active" },
       { brandId: brand6.id, name: "데코하우스 우드 리드 디퓨저", imageUrl: "/shop/products/reed-diffuser.png", category: "인테리어", price: "26000", commissionRate: "15", description: "은은한 향이 오래 지속되는 우드 리드 디퓨저입니다. 라탄 스틱이 향을 천천히 발산해 과하지 않게 공간을 채우며, 깔끔한 글라스 보틀 디자인으로 어디에 두어도 인테리어 소품이 됩니다. 현관, 욕실, 거실에 두기 좋습니다.", targetCustomer: "은은한 룸 프래그런스를 찾는 분", sellingPoints: ["오래 지속되는 향", "라탄 스틱 포함", "깔끔한 글라스 보틀", "공간별 활용"], caution: "직사광선을 피해 보관하세요. 내용물이 피부나 눈에 닿지 않도록 주의하고, 도장면 위에 직접 올려두지 마세요.", stockStatus: "in_stock", status: "active" },
       { brandId: brand6.id, name: "데코하우스 미니멀 우드 벽시계", imageUrl: "/shop/products/wall-clock.png", category: "인테리어", price: "34000", commissionRate: "16", description: "깔끔한 원목 프레임의 미니멀 벽시계입니다. 군더더기 없는 화이트 문자판과 무소음 무브먼트로 조용한 공간에서도 부담이 없으며, 어떤 벽에 걸어도 잘 어울리는 시야가 넓은 디자인입니다. 거실, 침실, 주방 어디에나 무난하게 매치됩니다.", targetCustomer: "심플한 인테리어를 선호하는 분", sellingPoints: ["원목 프레임", "무소음 무브먼트", "넓은 시야 디자인", "공간 범용성"], caution: "건전지(AA 1개)는 포함되어 있지 않습니다. 습기가 많은 곳에는 설치를 피해주세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 프리미엄 실크 블라우스", imageUrl: "/shop/products/silk-blouse.png", category: "의류", price: "189000", commissionRate: "12", description: "100% 멀버리 실크로 제작한 프리미엄 블라우스입니다. 은은한 광택과 부드러운 드레이프가 우아한 실루엣을 완성하며, 자개 단추와 프렌치 심 마감으로 디테일까지 고급스럽습니다. 여름 오피스룩부터 특별한 자리까지 폭넓게 활용할 수 있습니다.", targetCustomer: "고급 여름 오피스룩을 찾는 20-40대 여성", sellingPoints: ["멀버리 실크 100%", "자개 단추 디테일", "프렌치 심 마감", "우아한 드레이프"], caution: "실크 소재 특성상 드라이클리닝을 권장합니다. 직사광선에 장시간 노출 시 변색될 수 있습니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 이탤리언 린넨 수트 자켓", imageUrl: "/shop/products/linen-suit-jacket.png", category: "의류", price: "459000", commissionRate: "10", description: "이탈리아산 프리미엄 린넨 원단으로 제작한 여름 수트 자켓입니다. 가볍고 통기성이 뛰어나 한여름에도 쾌적하며, 혼 버튼과 핸드 스티치 라펠로 클래식 테일러링의 품격을 담았습니다. 비즈니스 캐주얼부터 여름 결혼식 하객룩까지 완벽합니다.", targetCustomer: "품격 있는 여름 수트를 찾는 30-50대", sellingPoints: ["이탈리아산 린넨", "혼 버튼", "핸드 스티치 라펠", "싱글 브레스트 클래식 핏"], caution: "린넨 특성상 자연스러운 구김이 생길 수 있습니다. 드라이클리닝 전용입니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 실크 슬립 드레스", imageUrl: "/shop/products/silk-slip-dress.png", category: "의류", price: "329000", commissionRate: "12", description: "샴페인 컬러의 실크 샤르뫼즈 슬립 드레스입니다. 바이어스 컷으로 몸의 곡선을 따라 흐르듯 떨어지며, 섬세한 레이스 트임이 여성스러움을 더합니다. 여름 저녁 모임, 리조트, 특별한 기념일에 어울리는 럭셔리 아이템입니다.", targetCustomer: "특별한 자리를 위한 드레스를 찾는 20-40대 여성", sellingPoints: ["실크 샤르뫼즈", "바이어스 컷", "레이스 트임 디테일", "샴페인 컬러"], caution: "섬세한 소재로 착용 시 액세서리 걸림에 주의하세요. 드라이클리닝을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 프렌치 린넨 와이드 슬랙스", imageUrl: "/shop/products/linen-slacks.png", category: "의류", price: "219000", commissionRate: "13", description: "프랑스 노르망디산 린넨으로 제작한 와이드 슬랙스입니다. 오트밀 컬러의 내추럴한 텍스처와 깔끔한 핀턱 라인이 세련된 무드를 연출하며, 사이드 어저스터로 벨트 없이도 깔끔한 허리 라인을 완성합니다.", targetCustomer: "고급 여름 하의를 찾는 20-40대", sellingPoints: ["노르망디산 린넨", "핀턱 와이드 핏", "사이드 어저스터", "내추럴 텍스처"], caution: "린넨 특성상 구김이 생길 수 있으며 중온 다림질을 권장합니다. 단독 세탁하세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 수피마 코튼 니트 폴로", imageUrl: "/shop/products/supima-polo.png", category: "의류", price: "159000", commissionRate: "14", description: "수피마 코튼 100%로 짜낸 파인 게이지 니트 폴로입니다. 실키한 광택과 부드러운 촉감이 일반 폴로와 차원이 다르며, 자개 단추와 립 카라로 클래식한 완성도를 높였습니다. 여름 비즈니스 캐주얼의 정석입니다.", targetCustomer: "고급 여름 캐주얼을 찾는 30-50대 남성", sellingPoints: ["수피마 코튼 100%", "파인 게이지 니트", "자개 단추", "실키한 광택"], caution: "니트 소재 특성상 손세탁 또는 세탁망 사용을 권장합니다. 건조기 사용을 피해주세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 홀리데이 맥시 원피스", imageUrl: "/shop/products/maxi-dress.png", category: "의류", price: "389000", commissionRate: "12", description: "테라코타 컬러의 홀리데이 맥시 원피스입니다. 바람에 흐르는 에어리한 비스코스 원단과 셔링, 러플 헴 디테일이 휴양지 무드를 완성합니다. 리조트 디너부터 선셋 비치까지, 여름 휴가의 모든 순간을 특별하게 만들어줍니다.", targetCustomer: "여름 휴양지 룩을 찾는 20-40대 여성", sellingPoints: ["에어리한 비스코스", "셔링 디테일", "러플 헴", "테라코타 컬러"], caution: "섬세한 원단으로 거친 표면에 걸리지 않도록 주의하세요. 손세탁을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 시어서커 셋업 수트", imageUrl: "/shop/products/seersucker-suit.png", category: "의류", price: "690000", commissionRate: "10", description: "라이트 블루 스트라이프의 시어서커 셋업 수트입니다. 특유의 요철 조직이 피부에 닿는 면적을 줄여 한여름에도 시원하며, 자켓과 팬츠 셋업 구성으로 격식과 청량감을 동시에 잡았습니다. 여름 하객룩과 리조트 포멀룩의 완성입니다.", targetCustomer: "여름 포멀룩이 필요한 30-50대", sellingPoints: ["시어서커 원단", "자켓+팬츠 셋업", "시원한 착용감", "라이트 블루 스트라이프"], caution: "셋업 구성으로 상하의 함께 드라이클리닝 하시면 색상 차이를 막을 수 있습니다.", stockStatus: "low_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 캐시미어 블렌드 썸머 니트", imageUrl: "/shop/products/summer-cashmere-knit.png", category: "의류", price: "279000", commissionRate: "12", description: "여름용으로 얇게 짜낸 캐시미어 블렌드 니트입니다. 하이게이지 조직으로 가볍고 통기성이 좋아 냉방이 강한 실내나 여름밤 겉옷으로 완벽하며, 크림 컬러의 은은한 헤일로가 고급스러움을 더합니다.", targetCustomer: "사계절 니트를 즐기는 20-40대", sellingPoints: ["캐시미어 블렌드", "하이게이지 경량 니트", "우수한 통기성", "크림 컬러"], caution: "캐시미어 혼방 특성상 손세탁 또는 드라이클리닝을 권장합니다. 접어서 보관하세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 테일러드 린넨 트라우저", imageUrl: "/shop/products/tailored-linen-trousers.png", category: "의류", price: "245000", commissionRate: "13", description: "차콜 컬러의 테일러드 린넨 트라우저입니다. 날렵한 센터 크리스와 익스텐션 탭 허리 마감으로 포멀한 무드를 살렸으며, 린넨 특유의 통기성으로 여름 출퇴근길에도 쾌적합니다. 셔츠, 니트 어디에나 어울리는 프리미엄 하의입니다.", targetCustomer: "여름 비즈니스룩을 찾는 30-50대", sellingPoints: ["테일러드 핏", "센터 크리스", "익스텐션 탭", "린넨 통기성"], caution: "형태 유지를 위해 드라이클리닝을 권장합니다. 중온으로 다림질하세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 리미티드 실크 트렌치 코트", imageUrl: "/shop/products/silk-trench-coat.png", category: "의류", price: "980000", commissionRate: "10", description: "실크 블렌드 원단으로 제작한 리미티드 에디션 트렌치 코트입니다. 샴페인 베이지 컬러의 고혹적인 광택과 유려한 드레이프가 걸을 때마다 우아한 실루엣을 그리며, 혼 버튼과 정교한 스톰 플랩 스티칭으로 완성도를 높였습니다. 소량 한정 생산 제품입니다.", targetCustomer: "특별한 아우터를 찾는 30-50대", sellingPoints: ["실크 블렌드 원단", "리미티드 에디션", "혼 버튼", "고혹적인 광택"], caution: "한정 수량 제품으로 재입고가 어려울 수 있습니다. 드라이클리닝 전용이며 직사광선을 피해 보관하세요.", stockStatus: "low_stock", status: "active" },
   ];
   for (const pv of productValues) {
     if (pv.imageUrl) {
@@ -493,6 +597,28 @@ async function isInSyncWithSeed(tx: SeedTx): Promise<boolean> {
   );
 }
 
+async function backfillSeedReviews(tx: SeedTx): Promise<void> {
+  for (const r of generateSeedReviews()) {
+    await tx.execute(sql`
+      INSERT INTO reviews (product_id, user_id, author_name, rating, comment, created_at)
+      SELECT p.id, u.id, ${r.authorName}, ${r.rating}, ${r.comment}, ${r.createdAt}::timestamptz
+      FROM (
+        SELECT id FROM products
+        WHERE name = ${r.productName}
+        ORDER BY created_at ASC, id ASC
+        LIMIT 1
+      ) p
+      JOIN users u ON u.email = ${r.customerEmail}
+      WHERE NOT EXISTS (
+        SELECT 1 FROM reviews rv
+        WHERE rv.product_id = p.id
+          AND rv.author_name = ${r.authorName}
+          AND rv.comment = ${r.comment}
+      )
+    `);
+  }
+}
+
 export type SeedResyncAction =
   | "seeded"
   | "in-sync"
@@ -564,25 +690,7 @@ export async function seedOrResync(
     // NOT EXISTS on (product, author, comment), so it is idempotent,
     // self-heals partial states, and never duplicates or touches
     // user-written reviews.
-    for (const r of generateSeedReviews()) {
-      await tx.execute(sql`
-        INSERT INTO reviews (product_id, user_id, author_name, rating, comment, created_at)
-        SELECT p.id, u.id, ${r.authorName}, ${r.rating}, ${r.comment}, ${r.createdAt}::timestamptz
-        FROM (
-          SELECT id FROM products
-          WHERE name = ${r.productName}
-          ORDER BY created_at ASC, id ASC
-          LIMIT 1
-        ) p
-        JOIN users u ON u.email = ${r.customerEmail}
-        WHERE NOT EXISTS (
-          SELECT 1 FROM reviews rv
-          WHERE rv.product_id = p.id
-            AND rv.author_name = ${r.authorName}
-            AND rv.comment = ${r.comment}
-        )
-      `);
-    }
+    await backfillSeedReviews(tx);
 
     const existing = await tx
       .select({ id: productsTable.id })
@@ -615,6 +723,10 @@ export async function seedOrResync(
         .select({ count: sql<number>`count(*)::int` })
         .from(productsTable);
       const counts = await runSeedInserts(tx, passwordHash, "additive");
+      // Newly added products didn't exist yet when the review backfill ran at
+      // the top of this transaction — run it again so their seed reviews land
+      // on the same boot instead of waiting for the next cold start.
+      await backfillSeedReviews(tx);
       const added = counts.products - (before?.count ?? 0);
       return {
         action: added > 0 ? "additive-synced" : "skipped-has-orders",
