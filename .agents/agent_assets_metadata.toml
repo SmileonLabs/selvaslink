@@ -563,3 +563,9 @@ id = "pbubpYxNXR3KYuIpamCom"
 uri = "file://attached_assets/stock_images/yerin_daily.jpg"
 type = "image"
 title = "Korean woman street fashion outfit portrait"
+
+[[outputs]]
+id = "5Tp2MiJHW80SCtjX0ikif"
+uri = "file://exports/manual/Sellink-사용자-매뉴얼.pdf"
+type = "pdf"
+title = "Sellink 사용자 매뉴얼 (PDF)"
