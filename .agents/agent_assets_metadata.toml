@@ -569,3 +569,9 @@ id = "5Tp2MiJHW80SCtjX0ikif"
 uri = "file://exports/manual/Sellink-사용자-매뉴얼.pdf"
 type = "pdf"
 title = "Sellink 사용자 매뉴얼 (PDF)"
+
+[[outputs]]
+id = "fhHUDZkJl1UNhn5Kz0GzM"
+uri = "file://exports/sellink-source.zip"
+type = "unspecified"
+title = "Sellink 전체 소스 코드 (ZIP)"
