@@ -575,3 +575,9 @@ id = "fhHUDZkJl1UNhn5Kz0GzM"
 uri = "file://exports/sellink-source.zip"
 type = "unspecified"
 title = "Sellink 전체 소스 코드 (ZIP)"
+
+[[outputs]]
+id = "MbTYB4QngGplzNXx_JblE"
+uri = "file://exports/manual/Sellink-Shop-화면캡처.pdf"
+type = "pdf"
+title = "Sellink Shop 화면 캡처 (PDF)"
