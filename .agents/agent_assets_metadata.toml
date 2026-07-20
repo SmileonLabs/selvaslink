@@ -581,3 +581,9 @@ id = "MbTYB4QngGplzNXx_JblE"
 uri = "file://exports/manual/Sellink-Shop-화면캡처.pdf"
 type = "pdf"
 title = "Sellink Shop 화면 캡처 (PDF) - 토스페이 포함"
+
+[[outputs]]
+id = "HcylPzdWx2mUklmtxKmeS"
+uri = "file://exports/manual/Sellink-전체-화면-매뉴얼.pdf"
+type = "pdf"
+title = "Sellink 전체 서비스 화면 매뉴얼 (PDF)"
