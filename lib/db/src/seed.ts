@@ -43,9 +43,29 @@ const SEED_PRODUCT_NAMES = [
   "데일리모드 캐시미어 블렌드 썸머 니트",
   "데일리모드 테일러드 린넨 트라우저",
   "데일리모드 리미티드 실크 트렌치 코트",
+  "데일리모드 플로럴 셔링 미디 원피스",
+  "데일리모드 퍼프 소매 코튼 블라우스",
+  "데일리모드 하이웨이스트 린넨 쇼츠",
+  "데일리모드 새틴 랩 미디 스커트",
+  "데일리모드 시어 니트 가디건",
+  "데일리모드 슬리브리스 리브드 니트 탑",
+  "데일리모드 코튼 보일 티어드 원피스",
+  "데일리모드 와이드 카라 스트라이프 셔츠",
+  "데일리모드 뷔스티에 레이어드 세트",
+  "데일리모드 플리츠 미디 스커트",
+  "데일리모드 오프숄더 린넨 블라우스",
+  "데일리모드 벨티드 와이드 점프수트",
+  "데일리모드 셔벗 썸머 트위드 자켓",
+  "데일리모드 실키 새틴 와이드 슬랙스",
+  "데일리모드 크로셰 니트 베스트",
+  "데일리모드 레이스 트리밍 캐미솔",
+  "데일리모드 볼륨 슬리브 미니 원피스",
+  "데일리모드 라이트 린넨 블렌드 재킷",
+  "데일리모드 머메이드 롱 스커트",
+  "데일리모드 프렌치 도트 랩 원피스",
 ];
 
-const SEED_REVIEW_TARGETS: { name: string; category: string; tier?: "premium" }[] = [
+const SEED_REVIEW_TARGETS: { name: string; category: string; tier?: "premium" | "summer" }[] = [
   { name: "글로우핏 콜라겐 젤리", category: "식품/건강" },
   { name: "맘케어 유아 영양제 세트", category: "육아" },
   { name: "홈핏 접이식 요가매트", category: "운동/헬스" },
@@ -73,6 +93,26 @@ const SEED_REVIEW_TARGETS: { name: string; category: string; tier?: "premium" }[
   { name: "데일리모드 캐시미어 블렌드 썸머 니트", category: "의류", tier: "premium" },
   { name: "데일리모드 테일러드 린넨 트라우저", category: "의류", tier: "premium" },
   { name: "데일리모드 리미티드 실크 트렌치 코트", category: "의류", tier: "premium" },
+  { name: "데일리모드 플로럴 셔링 미디 원피스", category: "의류", tier: "summer" },
+  { name: "데일리모드 퍼프 소매 코튼 블라우스", category: "의류", tier: "summer" },
+  { name: "데일리모드 하이웨이스트 린넨 쇼츠", category: "의류", tier: "summer" },
+  { name: "데일리모드 새틴 랩 미디 스커트", category: "의류", tier: "summer" },
+  { name: "데일리모드 시어 니트 가디건", category: "의류", tier: "summer" },
+  { name: "데일리모드 슬리브리스 리브드 니트 탑", category: "의류", tier: "summer" },
+  { name: "데일리모드 코튼 보일 티어드 원피스", category: "의류", tier: "summer" },
+  { name: "데일리모드 와이드 카라 스트라이프 셔츠", category: "의류", tier: "summer" },
+  { name: "데일리모드 뷔스티에 레이어드 세트", category: "의류", tier: "summer" },
+  { name: "데일리모드 플리츠 미디 스커트", category: "의류", tier: "summer" },
+  { name: "데일리모드 오프숄더 린넨 블라우스", category: "의류", tier: "summer" },
+  { name: "데일리모드 벨티드 와이드 점프수트", category: "의류", tier: "summer" },
+  { name: "데일리모드 셔벗 썸머 트위드 자켓", category: "의류", tier: "summer" },
+  { name: "데일리모드 실키 새틴 와이드 슬랙스", category: "의류", tier: "summer" },
+  { name: "데일리모드 크로셰 니트 베스트", category: "의류", tier: "summer" },
+  { name: "데일리모드 레이스 트리밍 캐미솔", category: "의류", tier: "summer" },
+  { name: "데일리모드 볼륨 슬리브 미니 원피스", category: "의류", tier: "summer" },
+  { name: "데일리모드 라이트 린넨 블렌드 재킷", category: "의류", tier: "summer" },
+  { name: "데일리모드 머메이드 롱 스커트", category: "의류", tier: "summer" },
+  { name: "데일리모드 프렌치 도트 랩 원피스", category: "의류", tier: "summer" },
 ];
 
 // Separate pools for premium targets: the base pools/name array must stay
@@ -284,13 +324,20 @@ export function generateSeedReviews(): SeedReviewRow[] {
   for (const target of SEED_REVIEW_TARGETS) {
     const rand = mulberry32(hashString(target.name));
     const premium = target.tier === "premium";
+    const summer = target.tier === "summer";
+    // Summer tier reuses the premium pools (clothing-toned, large enough for
+    // up to 48 samples). Per-product PRNG streams are independent (seeded by
+    // product name), so sharing pool arrays never shifts existing products.
     const count = premium
       ? 20 + Math.floor(rand() * 31) // 20..50
-      : 10 + Math.floor(rand() * 21); // 10..30
-    const pool = premium
-      ? PREMIUM_REVIEW_POOL
-      : [...(CATEGORY_REVIEW_POOL[target.category] ?? []), ...GENERIC_REVIEW_POOL];
-    const authorNames = premium ? PREMIUM_AUTHOR_NAMES : REVIEW_AUTHOR_NAMES;
+      : summer
+        ? 20 + Math.floor(rand() * 29) // 20..48
+        : 10 + Math.floor(rand() * 21); // 10..30
+    const pool =
+      premium || summer
+        ? PREMIUM_REVIEW_POOL
+        : [...(CATEGORY_REVIEW_POOL[target.category] ?? []), ...GENERIC_REVIEW_POOL];
+    const authorNames = premium || summer ? PREMIUM_AUTHOR_NAMES : REVIEW_AUTHOR_NAMES;
     // Sample comments and author names without replacement so every
     // (product, author, comment) row is unique.
     const poolIdx = pool.map((_, i) => i);
@@ -472,6 +519,26 @@ export async function runSeedInserts(
       { brandId: brand5.id, name: "데일리모드 캐시미어 블렌드 썸머 니트", imageUrl: "/shop/products/summer-cashmere-knit.png", category: "의류", price: "279000", commissionRate: "12", description: "여름용으로 얇게 짜낸 캐시미어 블렌드 니트입니다. 하이게이지 조직으로 가볍고 통기성이 좋아 냉방이 강한 실내나 여름밤 겉옷으로 완벽하며, 크림 컬러의 은은한 헤일로가 고급스러움을 더합니다.", targetCustomer: "사계절 니트를 즐기는 20-40대", sellingPoints: ["캐시미어 블렌드", "하이게이지 경량 니트", "우수한 통기성", "크림 컬러"], caution: "캐시미어 혼방 특성상 손세탁 또는 드라이클리닝을 권장합니다. 접어서 보관하세요.", stockStatus: "in_stock", status: "active" },
       { brandId: brand5.id, name: "데일리모드 테일러드 린넨 트라우저", imageUrl: "/shop/products/tailored-linen-trousers.png", category: "의류", price: "245000", commissionRate: "13", description: "차콜 컬러의 테일러드 린넨 트라우저입니다. 날렵한 센터 크리스와 익스텐션 탭 허리 마감으로 포멀한 무드를 살렸으며, 린넨 특유의 통기성으로 여름 출퇴근길에도 쾌적합니다. 셔츠, 니트 어디에나 어울리는 프리미엄 하의입니다.", targetCustomer: "여름 비즈니스룩을 찾는 30-50대", sellingPoints: ["테일러드 핏", "센터 크리스", "익스텐션 탭", "린넨 통기성"], caution: "형태 유지를 위해 드라이클리닝을 권장합니다. 중온으로 다림질하세요.", stockStatus: "in_stock", status: "active" },
       { brandId: brand5.id, name: "데일리모드 리미티드 실크 트렌치 코트", imageUrl: "/shop/products/silk-trench-coat.png", category: "의류", price: "980000", commissionRate: "10", description: "실크 블렌드 원단으로 제작한 리미티드 에디션 트렌치 코트입니다. 샴페인 베이지 컬러의 고혹적인 광택과 유려한 드레이프가 걸을 때마다 우아한 실루엣을 그리며, 혼 버튼과 정교한 스톰 플랩 스티칭으로 완성도를 높였습니다. 소량 한정 생산 제품입니다.", targetCustomer: "특별한 아우터를 찾는 30-50대", sellingPoints: ["실크 블렌드 원단", "리미티드 에디션", "혼 버튼", "고혹적인 광택"], caution: "한정 수량 제품으로 재입고가 어려울 수 있습니다. 드라이클리닝 전용이며 직사광선을 피해 보관하세요.", stockStatus: "low_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 플로럴 셔링 미디 원피스", imageUrl: "/shop/products/floral-midi-dress.png", category: "의류", price: "89000", commissionRate: "15", description: "코랄 톤의 플로럴 패턴이 화사한 셔링 미디 원피스입니다. 가슴 라인의 셔링 디테일이 자연스러운 볼륨을 만들고, 가벼운 원단이 여름 바람에 부드럽게 흐릅니다. 데이트룩부터 휴가룩까지 두루 활용하기 좋습니다.", targetCustomer: "화사한 여름 원피스를 찾는 20-30대 여성", sellingPoints: ["플로럴 패턴", "셔링 디테일", "가벼운 여름 원단", "미디 기장"], caution: "섬세한 원단으로 단독 손세탁을 권장합니다. 직사광선 아래 건조 시 변색될 수 있습니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 퍼프 소매 코튼 블라우스", imageUrl: "/shop/products/puff-blouse.png", category: "의류", price: "59000", commissionRate: "16", description: "청순한 무드의 퍼프 소매 코튼 블라우스입니다. 통기성 좋은 코튼 원단으로 한여름에도 쾌적하며, 은은한 퍼프 소매가 팔 라인을 여리여리하게 연출합니다. 스커트와 팬츠 어디에나 잘 어울리는 여름 베이직 아이템입니다.", targetCustomer: "여름 오피스룩과 데일리룩을 찾는 20-30대 여성", sellingPoints: ["코튼 100%", "퍼프 소매", "우수한 통기성", "베이직 디자인"], caution: "흰색 제품 특성상 색이 있는 의류와 분리 세탁하세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 하이웨이스트 린넨 쇼츠", imageUrl: "/shop/products/linen-shorts.png", category: "의류", price: "52000", commissionRate: "17", description: "베이지 톤의 하이웨이스트 린넨 쇼츠입니다. 허리 라인을 높게 잡아 다리가 길어 보이고, 벨트 디테일이 캐주얼함 속에 단정함을 더합니다. 시원한 린넨 혼방 소재로 한여름 데일리 하의로 제격입니다.", targetCustomer: "시원한 여름 하의를 찾는 20-30대 여성", sellingPoints: ["하이웨이스트 핏", "린넨 혼방", "벨트 디테일", "다리 길어 보이는 실루엣"], caution: "린넨 특성상 구김이 생길 수 있습니다. 중온 다림질을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 새틴 랩 미디 스커트", imageUrl: "/shop/products/satin-wrap-skirt.png", category: "의류", price: "78000", commissionRate: "15", description: "샴페인 컬러의 새틴 랩 미디 스커트입니다. 은은한 광택과 부드러운 드레이프가 걸음마다 우아하게 흐르며, 랩 디자인으로 체형에 맞게 조절할 수 있습니다. 티셔츠와 매치하면 캐주얼하게, 블라우스와 매치하면 격식 있게 연출됩니다.", targetCustomer: "우아한 여름 스커트를 찾는 20-40대 여성", sellingPoints: ["새틴 광택", "랩 디자인", "허리 조절 가능", "우아한 드레이프"], caution: "새틴 소재 특성상 올 뜯김에 주의하세요. 손세탁 또는 드라이클리닝을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 시어 니트 가디건", imageUrl: "/shop/products/sheer-cardigan.png", category: "의류", price: "69000", commissionRate: "16", description: "페일 민트 컬러의 시어 니트 가디건입니다. 비치는 듯한 얇은 짜임으로 한여름 냉방 대비용으로 부담 없이 걸치기 좋고, 여름 니트 특유의 산뜻한 무드를 연출합니다. 민소매 톱이나 원피스 위에 가볍게 레이어드하세요.", targetCustomer: "여름 레이어드 아이템을 찾는 20-30대 여성", sellingPoints: ["시어한 여름 니트", "페일 민트 컬러", "가벼운 무게감", "냉방 대비 레이어드"], caution: "얇은 니트 특성상 액세서리 걸림에 주의하세요. 세탁망 사용을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 슬리브리스 리브드 니트 탑", imageUrl: "/shop/products/ribbed-knit-top.png", category: "의류", price: "55000", commissionRate: "17", description: "크림 컬러의 슬리브리스 리브드 니트 탑입니다. 골지 조직이 바디 라인을 슬림하게 잡아주면서도 신축성이 좋아 활동이 편하며, 단독으로도 이너로도 활용도가 높습니다. 여름 내내 손이 가는 베이직 톱입니다.", targetCustomer: "베이직한 여름 톱을 찾는 20-30대 여성", sellingPoints: ["리브드 조직", "슬림 핏", "우수한 신축성", "단독·이너 겸용"], caution: "니트 소재로 손세탁을 권장하며 건조기 사용 시 수축될 수 있습니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 코튼 보일 티어드 원피스", imageUrl: "/shop/products/tiered-dress.png", category: "의류", price: "98000", commissionRate: "15", description: "순백의 코튼 보일 티어드 맥시 원피스입니다. 층층이 이어지는 티어드 셔링이 여름 바람에 살랑이며, 비침이 적은 이중 원단 구성으로 데일리로도 부담 없습니다. 휴양지와 피크닉, 어디서든 청량한 무드를 완성합니다.", targetCustomer: "청량한 여름 원피스를 찾는 20-40대 여성", sellingPoints: ["코튼 보일 원단", "티어드 셔링", "이중 원단 구성", "맥시 기장"], caution: "흰색 제품으로 이염에 주의하세요. 단독 세탁을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 와이드 카라 스트라이프 셔츠", imageUrl: "/shop/products/stripe-shirt.png", category: "의류", price: "65000", commissionRate: "16", description: "블루 스트라이프 패턴의 와이드 카라 셔츠입니다. 여유로운 실루엣과 시원한 카라 라인이 여름 특유의 청량함을 살리며, 단독 착용은 물론 비치웨어 위 커버업으로도 좋습니다. 남녀 커플룩으로도 인기 있는 디자인입니다.", targetCustomer: "시원한 여름 셔츠를 찾는 20-30대 여성", sellingPoints: ["블루 스트라이프", "와이드 카라", "루즈 핏", "커버업 활용"], caution: "형태 유지를 위해 옷걸이에 걸어 보관하세요. 중온 다림질을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 뷔스티에 레이어드 세트", imageUrl: "/shop/products/bustier-set.png", category: "의류", price: "115000", commissionRate: "14", description: "아이보리 컬러의 뷔스티에와 이너 톱 레이어드 세트입니다. 하나로 두 가지 스타일링이 가능해 여행 짐을 줄여주고, 뷔스티에 단독 매치로 트렌디한 여름룩을 완성할 수 있습니다. 세트 구성으로 실패 없는 코디가 가능합니다.", targetCustomer: "트렌디한 여름룩을 찾는 20-30대 여성", sellingPoints: ["2피스 세트", "다양한 레이어드", "아이보리 톤", "여행룩 활용"], caution: "뷔스티에는 형태 유지를 위해 손세탁을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 플리츠 미디 스커트", imageUrl: "/shop/products/pleats-skirt.png", category: "의류", price: "85000", commissionRate: "15", description: "라이트 라벤더 컬러의 플리츠 미디 스커트입니다. 잔잔한 주름이 걸을 때마다 우아하게 퍼지며, 허리 밴딩으로 착용감도 편안합니다. 은은한 파스텔 톤이 여름 코디에 산뜻한 포인트가 되어줍니다.", targetCustomer: "여성스러운 여름 스커트를 찾는 20-40대 여성", sellingPoints: ["섬세한 플리츠", "라벤더 파스텔 톤", "허리 밴딩", "우아한 실루엣"], caution: "플리츠 형태 유지를 위해 드라이클리닝을 권장합니다. 접어 보관하지 마세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 오프숄더 린넨 블라우스", imageUrl: "/shop/products/offshoulder-blouse.png", category: "의류", price: "72000", commissionRate: "16", description: "웜 샌드 컬러의 오프숄더 린넨 블라우스입니다. 어깨 라인을 살짝 드러내는 디자인으로 여름 휴양지 무드를 연출하며, 시원한 린넨 소재로 무더위에도 쾌적합니다. 데님과 스커트 모두에 잘 어울립니다.", targetCustomer: "휴양지 룩을 찾는 20-30대 여성", sellingPoints: ["오프숄더 디자인", "린넨 소재", "웜 샌드 컬러", "휴양지 무드"], caution: "린넨 특성상 구김이 자연스럽게 생깁니다. 단독 세탁을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 벨티드 와이드 점프수트", imageUrl: "/shop/products/belted-jumpsuit.png", category: "의류", price: "139000", commissionRate: "14", description: "올리브 카키 컬러의 슬리브리스 벨티드 점프수트입니다. 하나만 입어도 코디가 완성되는 올인원 아이템으로, 와이드 팬츠 라인과 허리 벨트가 비율을 살려줍니다. 캐주얼부터 세미 포멀까지 폭넓게 활용됩니다.", targetCustomer: "간편하면서 세련된 여름룩을 찾는 20-40대 여성", sellingPoints: ["올인원 코디", "허리 벨트", "와이드 레그", "올리브 카키 톤"], caution: "벨트는 분리 보관하세요. 뒤집어 세탁하면 색 바램을 줄일 수 있습니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 셔벗 썸머 트위드 자켓", imageUrl: "/shop/products/tweed-jacket.png", category: "의류", price: "189000", commissionRate: "13", description: "셔벗 파스텔 톤의 여름용 크롭 트위드 자켓입니다. 성글게 짠 서머 트위드 원단으로 한여름에도 무겁지 않게 걸칠 수 있으며, 크롭 기장이 하의 어떤 실루엣과도 균형을 이룹니다. 하객룩과 오피스룩에 두루 좋습니다.", targetCustomer: "여름 자켓을 찾는 20-40대 여성", sellingPoints: ["서머 트위드", "크롭 기장", "셔벗 파스텔 톤", "하객룩 활용"], caution: "트위드 특성상 올 뜯김에 주의하세요. 드라이클리닝 전용입니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 실키 새틴 와이드 슬랙스", imageUrl: "/shop/products/satin-slacks.png", category: "의류", price: "109000", commissionRate: "14", description: "샴페인 베이지 컬러의 실키 새틴 와이드 슬랙스입니다. 흐르는 듯한 광택 원단이 다리 라인을 길고 우아하게 연출하며, 밴딩 없는 깔끔한 허리 라인으로 셔츠 턱인 스타일링에도 완벽합니다.", targetCustomer: "우아한 여름 하의를 찾는 20-40대 여성", sellingPoints: ["새틴 광택", "와이드 실루엣", "깔끔한 허리 라인", "긴 다리 연출"], caution: "새틴 소재로 마찰에 의한 올 뜯김에 주의하세요. 드라이클리닝을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 크로셰 니트 베스트", imageUrl: "/shop/products/crochet-vest.png", category: "의류", price: "88000", commissionRate: "15", description: "내추럴 에크루 컬러의 크로셰 니트 베스트입니다. 손뜨개 감성의 성근 짜임이 여름 코디에 빈티지한 포인트를 더하며, 티셔츠나 원피스 위에 레이어드하면 밋밋한 룩이 단번에 살아납니다.", targetCustomer: "레이어드 포인트 아이템을 찾는 20-30대 여성", sellingPoints: ["크로셰 짜임", "빈티지 무드", "레이어드 활용", "에크루 컬러"], caution: "성근 짜임 특성상 걸림에 주의하세요. 손세탁 후 뉘어서 건조하세요.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 레이스 트리밍 캐미솔", imageUrl: "/shop/products/lace-camisole.png", category: "의류", price: "62000", commissionRate: "16", description: "소프트 핑크 컬러의 레이스 트리밍 캐미솔입니다. 네크라인의 섬세한 레이스가 여성스러움을 더하고, 부드러운 원단이 맨살에 닿아도 편안합니다. 단독으로도 시어 셔츠 이너로도 활용도가 높습니다.", targetCustomer: "여름 이너와 홈웨어를 찾는 20-30대 여성", sellingPoints: ["레이스 트리밍", "소프트 핑크", "부드러운 촉감", "단독·이너 겸용"], caution: "레이스 부분 걸림에 주의하세요. 세탁망 사용 손세탁을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 볼륨 슬리브 미니 원피스", imageUrl: "/shop/products/volume-mini-dress.png", category: "의류", price: "125000", commissionRate: "14", description: "레몬 옐로 컬러의 볼륨 슬리브 미니 원피스입니다. 풍성한 소매 볼륨이 팔 라인을 커버하면서 러블리한 실루엣을 만들고, 비비드한 컬러가 여름 분위기를 한껏 살립니다. 여름 파티와 브런치 모임에 잘 어울립니다.", targetCustomer: "러블리한 여름 원피스를 찾는 20-30대 여성", sellingPoints: ["볼륨 슬리브", "레몬 옐로 컬러", "미니 기장", "팔 라인 커버"], caution: "선명한 컬러 특성상 단독 세탁을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 라이트 린넨 블렌드 재킷", imageUrl: "/shop/products/linen-jacket.png", category: "의류", price: "165000", commissionRate: "13", description: "라이트 오트밀 컬러의 린넨 블렌드 테일러드 재킷입니다. 안감을 덜어낸 경량 구조로 한여름 냉방 실내와 아침저녁 산책에 가볍게 걸치기 좋으며, 단정한 테일러링으로 여름 비즈니스 캐주얼을 완성합니다.", targetCustomer: "여름 재킷을 찾는 20-40대 여성", sellingPoints: ["린넨 블렌드", "경량 언라인드", "테일러드 핏", "오트밀 컬러"], caution: "린넨 혼방 특성상 구김이 생길 수 있습니다. 드라이클리닝을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 머메이드 롱 스커트", imageUrl: "/shop/products/mermaid-skirt.png", category: "의류", price: "148000", commissionRate: "14", description: "더스티 블루 컬러의 머메이드 라인 롱 스커트입니다. 힙에서 무릎까지 슬림하게 떨어지다 밑단에서 우아하게 퍼지는 실루엣이 여성스러운 무드를 극대화합니다. 여름 저녁 모임과 특별한 자리에 어울립니다.", targetCustomer: "우아한 실루엣을 찾는 20-40대 여성", sellingPoints: ["머메이드 라인", "더스티 블루", "롱 기장", "특별한 자리용"], caution: "슬림 핏 특성상 사이즈표를 꼭 확인하세요. 드라이클리닝을 권장합니다.", stockStatus: "in_stock", status: "active" },
+      { brandId: brand5.id, name: "데일리모드 프렌치 도트 랩 원피스", imageUrl: "/shop/products/dot-wrap-dress.png", category: "의류", price: "132000", commissionRate: "14", description: "네이비 바탕에 화이트 도트가 클래식한 프렌치 랩 원피스입니다. 랩 디자인이 허리 라인을 잡아 체형 보정 효과가 있으며, 도트 패턴 특유의 시대를 타지 않는 세련됨으로 매년 여름 꺼내 입게 되는 원피스입니다.", targetCustomer: "클래식한 여름 원피스를 찾는 20-40대 여성", sellingPoints: ["프렌치 도트 패턴", "랩 디자인", "체형 보정 효과", "타임리스 디자인"], caution: "랩 스타일 특성상 앉을 때 밑단 벌어짐에 주의하세요. 손세탁을 권장합니다.", stockStatus: "in_stock", status: "active" },
   ];
   for (const pv of productValues) {
     if (pv.imageUrl) {
