@@ -115,6 +115,20 @@ const SEED_REVIEW_TARGETS: { name: string; category: string; tier?: "premium" | 
   { name: "데일리모드 프렌치 도트 랩 원피스", category: "의류", tier: "summer" },
 ];
 
+// Deterministic product registration timestamps: SEED_REVIEW_TARGETS order is
+// the canonical registration order (2 days apart, starting 2026-04-01), so
+// "newest first" sorting is stable across dev/prod instead of depending on
+// same-instant transaction timestamps.
+const PRODUCT_CREATED_ANCHOR_MS = Date.UTC(2026, 3, 1);
+const PRODUCT_CREATED_STEP_MS = 2 * 86400000;
+
+function seedProductCreatedAt(name: string): Date | undefined {
+  const i = SEED_REVIEW_TARGETS.findIndex((t) => t.name === name);
+  return i >= 0
+    ? new Date(PRODUCT_CREATED_ANCHOR_MS + i * PRODUCT_CREATED_STEP_MS)
+    : undefined;
+}
+
 // Separate pools for premium targets: the base pools/name array must stay
 // untouched, otherwise the deterministic PRNG sampling for existing products
 // would shift and the NOT EXISTS backfill would insert a second review set.
@@ -185,6 +199,37 @@ const PREMIUM_REVIEW_POOL: { rating: number; comment: string }[] = [
   { rating: 3, comment: "나쁘지 않아요. 다만 이 가격대면 선택지가 많아서 고민은 해보세요." },
   { rating: 3, comment: "무난하게 잘 입고 있어요. 기대가 컸던 만큼 감동까지는 아니었습니다." },
 ];
+
+// Dedicated pools for the "recent" review pass (2026-07-01 ~ 2026-07-20).
+// Separate author names guarantee no (product, author, created_at) collision
+// with the base/premium passes, keeping the backfill idempotent.
+const RECENT_AUTHOR_NAMES = [
+  "김하늘", "이서준", "박다현", "최윤아", "정재원", "한소이", "오태경", "윤채린",
+  "임도하", "강예원", "송하람", "황지안", "조민서", "배아현", "문준혁", "양세아",
+  "허도윤", "남주아", "권시현", "백하준", "안유나", "유강민", "홍세린", "전지후",
+  "고나연", "심우진", "노시아", "하람결", "구서하", "성민아",
+];
+
+const RECENT_REVIEW_POOL: { rating: number; comment: string }[] = [
+  { rating: 5, comment: "이번 여름 세일에 구매했는데 정말 만족스러워요. 배송도 빨랐고 포장 상태도 깔끔했습니다. 여름 내내 잘 쓸 것 같아요." },
+  { rating: 5, comment: "재구매 고민 없이 바로 주문했어요. 역시 믿고 사는 곳입니다." },
+  { rating: 5, comment: "휴가 가기 전에 급하게 주문했는데 이틀 만에 도착했어요. 품질도 기대 이상이라 아주 만족합니다." },
+  { rating: 5, comment: "요즘 매일 쓰고 있어요. 진작 살 걸 그랬습니다." },
+  { rating: 5, comment: "후기 보고 반신반의하며 샀는데 실물 받아보니 왜 평이 좋은지 알겠네요. 지인에게도 추천했습니다." },
+  { rating: 5, comment: "선물로 구매했는데 받으신 분이 정말 좋아하셨어요. 포장도 선물용으로 손색없었습니다." },
+  { rating: 5, comment: "여름에 딱 맞는 아이템이에요. 고민하는 분들께 추천합니다." },
+  { rating: 4, comment: "전체적으로 만족해요. 무더위에 배송이 하루 늦어진 것만 빼면 흠잡을 데 없습니다." },
+  { rating: 4, comment: "품질 대비 가격이 괜찮아요. 재구매 의사 있습니다." },
+  { rating: 4, comment: "사진과 거의 동일하고 상태도 좋아요. 다만 여름 성수기라 그런지 배송 안내가 조금 늦었어요. 제품 자체는 만족합니다." },
+  { rating: 4, comment: "실사용 일주일 차인데 만족스러워요. 세세한 부분까지 신경 쓴 게 느껴집니다." },
+  { rating: 4, comment: "무난하게 잘 쓰고 있어요. 기대했던 만큼은 해줍니다." },
+  { rating: 3, comment: "쓸만해요. 아주 뛰어나지도 나쁘지도 않은 딱 가격만큼의 제품입니다. 급하게 필요하신 분들께는 괜찮은 선택일 것 같아요." },
+  { rating: 3, comment: "보통이에요. 배송은 빨랐는데 제품은 큰 감동까진 아니었습니다." },
+];
+
+// Recent review window: 2026-07-01 00:00 UTC + 0..19 days → Jul 1..Jul 20.
+const RECENT_REVIEW_START_MS = Date.UTC(2026, 6, 1);
+const RECENT_REVIEW_RANGE_DAYS = 20;
 
 const REVIEW_AUTHOR_NAMES = [
   "김소연", "이준호", "박서윤", "최민재", "정하은", "강도윤", "윤지우", "임서연",
@@ -356,6 +401,41 @@ export function generateSeedReviews(): SeedReviewRow[] {
         customerEmail:
           SEED_CUSTOMER_EMAILS[n % SEED_CUSTOMER_EMAILS.length]!,
         authorName: authorNames[ni]!,
+        rating: entry.rating,
+        comment: entry.comment,
+        createdAt,
+      });
+    }
+    // Second pass: 5..10 recent reviews (2026-07-01 ~ 2026-07-20) for every
+    // product. Separate PRNG stream + separate pools, so this never disturbs
+    // the base pass sampling above.
+    const recentRand = mulberry32(hashString("recent|" + target.name));
+    const recentCount = 5 + Math.floor(recentRand() * 6); // 5..10
+    const recentPoolIdx = RECENT_REVIEW_POOL.map((_, i) => i);
+    const recentNameIdx = RECENT_AUTHOR_NAMES.map((_, i) => i);
+    for (
+      let n = 0;
+      n < recentCount && recentPoolIdx.length > 0 && recentNameIdx.length > 0;
+      n++
+    ) {
+      const pi = recentPoolIdx.splice(
+        Math.floor(recentRand() * recentPoolIdx.length),
+        1,
+      )[0]!;
+      const ni = recentNameIdx.splice(
+        Math.floor(recentRand() * recentNameIdx.length),
+        1,
+      )[0]!;
+      const entry = RECENT_REVIEW_POOL[pi]!;
+      const dayOffset = Math.floor(recentRand() * RECENT_REVIEW_RANGE_DAYS);
+      const secondOffset = Math.floor(recentRand() * 86400);
+      const createdAt = new Date(
+        RECENT_REVIEW_START_MS + dayOffset * 86400000 + secondOffset * 1000,
+      ).toISOString();
+      rows.push({
+        productName: target.name,
+        customerEmail: SEED_CUSTOMER_EMAILS[n % SEED_CUSTOMER_EMAILS.length]!,
+        authorName: RECENT_AUTHOR_NAMES[ni]!,
         rating: entry.rating,
         comment: entry.comment,
         createdAt,
@@ -541,6 +621,10 @@ export async function runSeedInserts(
       { brandId: brand5.id, name: "데일리모드 프렌치 도트 랩 원피스", imageUrl: "/shop/products/dot-wrap-dress.png", category: "의류", price: "132000", commissionRate: "14", description: "네이비 바탕에 화이트 도트가 클래식한 프렌치 랩 원피스입니다. 랩 디자인이 허리 라인을 잡아 체형 보정 효과가 있으며, 도트 패턴 특유의 시대를 타지 않는 세련됨으로 매년 여름 꺼내 입게 되는 원피스입니다.", targetCustomer: "클래식한 여름 원피스를 찾는 20-40대 여성", sellingPoints: ["프렌치 도트 패턴", "랩 디자인", "체형 보정 효과", "타임리스 디자인"], caution: "랩 스타일 특성상 앉을 때 밑단 벌어짐에 주의하세요. 손세탁을 권장합니다.", stockStatus: "in_stock", status: "active" },
   ];
   for (const pv of productValues) {
+    const createdAt = seedProductCreatedAt(pv.name);
+    if (createdAt) {
+      pv.createdAt = createdAt;
+    }
     if (pv.imageUrl) {
       pv.images = [
         pv.imageUrl,
@@ -780,6 +864,34 @@ export async function seedOrResync(
     // idempotent, self-heals partial states, and never duplicates or
     // touches user-written reviews.
     await backfillSeedReviews(tx);
+
+    // Backfill: align seed product registration timestamps with the
+    // deterministic per-product values (databases seeded before explicit
+    // createdAt existed share one transaction timestamp, which makes
+    // "newest first" ordering meaningless). Keyed on the oldest row per seed
+    // name, idempotent, never touches user-registered products. Gated on the
+    // real-orders check: once real shop orders exist, product metadata is
+    // never rewritten (the live DB already has meaningful timestamps).
+    const [preOrders] = await tx
+      .select({ count: sql<number>`count(*)::int` })
+      .from(ordersTable);
+    if ((preOrders?.count ?? 0) === 0) {
+      for (const t of SEED_REVIEW_TARGETS) {
+        const ts = seedProductCreatedAt(t.name)!.toISOString();
+        await tx.execute(sql`
+          UPDATE products p
+          SET created_at = ${ts}::timestamptz
+          FROM (
+            SELECT id FROM products
+            WHERE name = ${t.name}
+            ORDER BY created_at ASC, id ASC
+            LIMIT 1
+          ) sel
+          WHERE p.id = sel.id
+            AND p.created_at IS DISTINCT FROM ${ts}::timestamptz
+        `);
+      }
+    }
 
     const existing = await tx
       .select({ id: productsTable.id })

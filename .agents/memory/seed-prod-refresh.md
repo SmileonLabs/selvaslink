@@ -54,3 +54,5 @@ path intentionally refuses.
 - The review backfill runs before the in-sync check AND again after the additive product insert, so newly added seed products get reviews on the same boot.
 
 - Reusing an existing review pool array for a NEW tier is safe: PRNG streams are seeded per product name, so sampling for existing products never shifts. Only reordering/editing pool contents or existing target order breaks determinism.
+
+- Product createdAt is deterministic (SEED_REVIEW_TARGETS order, 2026-04-01 + i*2d); the createdAt backfill in seedOrResync is gated on orders==0 — any future backfill that rewrites existing seed rows (not insert-if-missing) must be gated the same way.
