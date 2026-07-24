@@ -2,13 +2,11 @@ import { AppLayout } from "@/components/layout/AppLayout";
 
 const INFO: { label: string; value: string }[] = [
   { label: "상호명", value: "주식회사 셀링크" },
-  { label: "대표자", value: "김민준" },
-  { label: "사업자등록번호", value: "123-45-67890" },
-  { label: "통신판매업신고번호", value: "제2024-서울강남-01234호" },
-  { label: "주소", value: "서울특별시 강남구 테헤란로 123, 4층 (역삼동)" },
-  { label: "고객센터", value: "1588-0000 (평일 10:00 ~ 18:00, 주말·공휴일 휴무)" },
+  { label: "대표자", value: "곽성우" },
+  { label: "사업자등록번호", value: "867-87-00933" },
+  { label: "주소", value: "경기도 평택시 중앙로 160, 2층(합정동)" },
   { label: "이메일", value: "help@sellink.io" },
-  { label: "개인정보 보호책임자", value: "김민준 (privacy@sellink.io)" },
+  { label: "개인정보 보호책임자", value: "곽성우" },
   { label: "호스팅 서비스 제공자", value: "Replit, Inc." },
 ];
 
