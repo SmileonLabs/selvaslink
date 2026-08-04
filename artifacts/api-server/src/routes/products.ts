@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, usersTable, productsTable, dealsTable, creatorsTable } from "@workspace/db";
-import { eq, and, ilike, sql } from "drizzle-orm";
+import { eq, and, ilike, sql, desc } from "drizzle-orm";
 import { requireAuth, requireRole } from "../middleware/auth";
 
 const router = Router();
@@ -76,7 +76,7 @@ router.get("/products", async (req, res) => {
     .leftJoin(creatorsTable, eq(productsTable.creatorId, creatorsTable.id))
     .leftJoin(creatorUserAlias, eq(creatorsTable.userId, creatorUserAlias.id))
     .where(conditions.length ? and(...conditions) : undefined)
-    .orderBy(productsTable.createdAt);
+    .orderBy(desc(productsTable.createdAt), desc(productsTable.id));
 
   const dealStats = await db
     .select({
